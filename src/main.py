@@ -195,6 +195,7 @@ u_aug = u0.copy()                      # Copia o chute inicial para não alterar
 lam1 = np.zeros(R * T)                 # Multiplicadores de Lagrange para g1 = (h_min - I)/h_max <= 0
 lam2 = np.zeros(R * T)                 # Multiplicadores de Lagrange para g2 = (I - h_max)/h_max <= 0
 pen_rho = 20.0                         # Parâmetro inicial de penalidade quadrática
+viol_anterior = np.inf                 # Guarda a violação da iteração anterior (regra condicional)
 hist_aug = []                          # Lista para guardar histórico (iteração, custo, violação)
 
 for k in range(25):                    # Laço externo: no máximo 25 atualizações de multiplicadores
@@ -246,19 +247,23 @@ for k in range(25):                    # Laço externo: no máximo 25 atualizaç
 
     if viol_m3 < 1e-4:                 # Critério de parada: violação menor que 0,0001 m3
         break                          # Encerra o laço externo
-    pen_rho = min(pen_rho * 3.0, 1e6)  # Aumenta a penalidade para forçar viabilidade
 
-tempo_aug = time.perf_counter() - t0   # Calcula tempo total do Lagrangeano Aumentado
+    if viol_m3 > 0.5 * viol_anterior:
+        pen_rho = min(pen_rho * 3.0, 1e6)
+    viol_anterior = viol_m3                 # Atualiza referência para a próxima iteração
+
+    tempo_aug = time.perf_counter() - t0   # Calcula tempo total do Lagrangeano Aumentado
 
 # ==============================================================================
 # 7. SIMULAÇÃO DO MÉTODO USUAL (SEM OTIMIZAÇÃO — Seção 4.5 do artigo)
 # ==============================================================================
-def simular_metodo_usual():
+def simular_metodo_usual(theta_sim=None):
     """
     Reproduz o procedimento prático sem planejamento (Seção 4.5 do artigo):
     - Fora da ponta: liga a bomba (x=1) se atingir o mínimo e mantém ligada até atingir o máximo.
     - Na ponta: desliga a bomba (x=0), a menos que o reservatório caia abaixo de h_min.
     """
+    th = theta if theta_sim is None else theta_sim  # Usa theta global por padrão
     x_usual = np.zeros((R, T))         # Inicializa operação das bombas de captação (sem transferências)
     z_usual = np.zeros((E, T))         # No método usual, transferências ficam desligadas
     for j in range(R):                 # Simula cada reservatório de forma independente
@@ -266,7 +271,7 @@ def simular_metodo_usual():
         bomba_ligada = False           # Estado inicial da bomba (desligada)
         for t in range(T):             # Percorre cada hora t = 0..47
             # Volume previsto se a bomba ficar desligada nesta hora
-            I_sem_bomba = (1.0 - theta) * I_ant - d[j, t]
+            I_sem_bomba = (1.0 - th) * I_ant - d[j, t]
             if t in ponta_idx:         # Se estiver no horário de ponta (18h-21h):
                 bomba_ligada = False   # Regra prática desliga a bomba no início/durante a ponta
                 if I_sem_bomba < h_min[j]:  # Se for secar abaixo do mínimo de segurança:
@@ -288,7 +293,7 @@ def simular_metodo_usual():
                 else:
                     x_usual[j, t] = 0.0     # Se estiver esvaziando acima do mínimo, mantém desligada
             # Atualiza o estoque real ao final da hora t
-            I_ant = (1.0 - theta) * I_ant + v_cap[j] * x_usual[j, t] - d[j, t]
+            I_ant = (1.0 - th) * I_ant + v_cap[j] * x_usual[j, t] - d[j, t]
 
     u_usual = np.concatenate([x_usual.ravel(), z_usual.ravel()])  # Empacota em vetor 1D (384)
     f_usual, _ = objetivo_e_gradiente(u_usual)  # Avalia na mesma função de custo do modelo
@@ -329,3 +334,180 @@ for j in range(R):                                              # Compara os 4 r
     print(f"  Reservatório {j+1} | Otimizado: {x_opt[j, ~ponta_mask].mean()*100:5.1f}% -> "
           f"{x_opt[j, ponta_mask].mean()*100:5.1f}% | "
           f"Usual: {x_usu[j, ~ponta_mask].mean()*100:5.1f}% -> {x_usu[j, ponta_mask].mean()*100:5.1f}%")
+
+# ==============================================================================
+# 9. EXIBIÇÃO COMPLETA DOS DADOS DAS TABELAS E GRÁFICOS DO RELATÓRIO NO TERMINAL
+# ==============================================================================
+def decompor_custo(u):
+    """Separa f(u) em (energia_linear, termo_quadratico_beta, suavizacao_rho, total)."""
+    x, z = unpack(u)                                         # Desempacota x e z
+    f_lin = np.sum(c_cap * x) + np.sum(gamma * z)            # Parcela linear (conta de energia)
+    f_quad = beta * (np.sum(c_cap * x**2) + np.sum(gamma * z**2))  # Parcela quadrática beta*x^2
+    diff_0 = x[:, 0] - x_init_prev                           # Diferença na primeira hora
+    diff_t = x[:, 1:] - x[:, :-1]                            # Diferenças entre horas consecutivas
+    f_sm = rho * (np.sum(diff_0**2) + np.sum(diff_t**2))     # Parcela de suavização rho*dx^2
+    return f_lin, f_quad, f_sm, f_lin + f_quad + f_sm        # Retorna os 4 valores
+
+# --- 9.1 Decomposição de custos e efeito de fim de horizonte (Tabela 4) ---
+fl_u, fq_u, fs_u, ft_u = decompor_custo(u_usual)             # Decompõe custo do Método Usual
+fl_o, fq_o, fs_o, ft_o = decompor_custo(res_slsqp.x)         # Decompõe custo do Modelo Otimizado
+cap_u = np.sum(x_usu * v_cap[:, None])                       # Volume total captado pelo Usual (m3)
+cap_o = np.sum(x_opt * v_cap[:, None])                       # Volume total captado pelo Otimizado (m3)
+
+print("\n=== TABELA 4: DECOMPOSIÇÃO DE CUSTOS (theta = 10%, sem restrição terminal) ===")
+print(f"{'Abordagem':<24} | {'Energia Lin.':>12} | {'Termo beta*x2':>13} | {'Suav. rho*dx2':>13} | {'Total f':>10}")
+print("-" * 82)
+print(f"{'Método Usual':<24} | {fl_u:12,.2f} | {fq_u:13,.2f} | {fs_u:13,.2f} | {ft_u:10,.2f}")
+print(f"{'Otimizado (SLSQP / LA)':<24} | {fl_o:12,.2f} | {fq_o:13,.2f} | {fs_o:13,.2f} | {ft_o:10,.2f}")
+print(f"Volume total captado (48h): Otimizado = {cap_o:,.0f} m3 vs. Usual = {cap_u:,.0f} m3")
+print(f"Volume final t=48 (Otimizado): {[round(float(v), 1) for v in I_slsqp[:, -1]]}")
+print(f"Volume final t=48 (Usual)    : {[round(float(v), 1) for v in I_usual[:, -1]]}")
+
+# --- 9.2 Comparação das variantes de suavização (Tabela 3) ---
+print("\n=== TABELA 3: VARIANTES DO TERMO DE SUAVIZAÇÃO (theta = 10%, SLSQP) ===")
+print(f"{'Variante':<28} | {'Custo linear':>12} | {'Uso ponta':>10} | {'Maior queda 1h':>14}")
+print("-" * 74)
+for nome_var, modo_var, rho_var in [
+    ("Simétrica (rho=15)", "sym", 15.0),
+    ("Só subida (assimétrica)", "up", 15.0),
+    ("Sem suavização (rho=0)", "none", 0.0),
+]:
+    def obj_var(u):
+        """Objetivo e gradiente para a variante de suavização selecionada."""
+        xv, zv = unpack(u)
+        fv = np.sum(c_cap * (xv + beta * xv**2)) + np.sum(gamma * (zv + beta * zv**2))
+        gxv = c_cap * (1.0 + 2.0 * beta * xv)
+        gzv = gamma * (1.0 + 2.0 * beta * zv)
+        if modo_var != "none" and rho_var > 0.0:
+            d0 = xv[:, 0] - x_init_prev
+            dt = xv[:, 1:] - xv[:, :-1]
+            if modo_var == "up":                             # Penaliza apenas aumentos (Delta x > 0)
+                d0, dt = np.maximum(0.0, d0), np.maximum(0.0, dt)
+            fv += rho_var * (np.sum(d0**2) + np.sum(dt**2))
+            gxv[:, 0] += 2.0 * rho_var * d0
+            gxv[:, 1:] += 2.0 * rho_var * dt
+            gxv[:, :-1] -= 2.0 * rho_var * dt
+        return fv / f_scale, np.concatenate([gxv.ravel(), gzv.ravel()]) / f_scale
+
+    res_v = minimize(obj_var, u0, jac=True, method="SLSQP", bounds=bounds,
+                     constraints=constraints_slsqp, options={"ftol": 1e-8, "maxiter": 600})
+    xv_opt, zv_opt = unpack(res_v.x)
+    custo_lin_v = np.sum(c_cap * xv_opt) + np.sum(gamma * zv_opt)  # Conta linear de energia
+    uso_ponta_v = xv_opt[:, ponta_mask].mean() * 100.0             # Uso médio na ponta (%)
+    maior_queda_v = np.max(xv_opt[:, :-1] - xv_opt[:, 1:])         # Maior queda em 1 hora
+    print(f"{nome_var:<28} | {custo_lin_v:12,.2f} | {uso_ponta_v:9.1f}% | {maior_queda_v:14.2f}")
+
+# --- 9.3 Função auxiliar para rodar cenários com restrição terminal e diferentes thetas ---
+def resolver_cenario_extra(theta_c=0.10, cond_terminal="I0", rodar_la=True):
+    """Monta a matriz de balanço para theta_c e resolve com SLSQP e Lagrangeano Aumentado."""
+    M_c = np.zeros((R * T, N))                               # Matriz de balanço para theta_c
+    b_c = np.zeros(R * T)                                    # Vetor constante para theta_c
+    for j in range(R):
+        for t in range(T):
+            row = j * T + t
+            b_c[row] = ((1.0 - theta_c) ** (t + 1)) * I_0[j]
+            for s in range(t + 1):
+                dec = (1.0 - theta_c) ** (t - s)
+                b_c[row] -= dec * d[j, s]
+                M_c[row, j * T + s] += dec * v_cap[j]
+                for e_idx, (orig, dest) in enumerate(transf_edges):
+                    col_z = N_x + e_idx * T + s
+                    if orig == j: M_c[row, col_z] -= dec * w_transf[e_idx]
+                    if dest == j: M_c[row, col_z] += dec * w_transf[e_idx]
+
+    u_us_c, f_us_c = simular_metodo_usual(theta_sim=theta_c) # Simula Método Usual para theta_c
+    I_us_c = (b_c + M_c @ u_us_c).reshape((R, T))
+    fl_us_c, _, _, _ = decompor_custo(u_us_c)
+
+    hmin_c = np.repeat(h_min, T)                             # Limite inferior padrão
+    if cond_terminal == "I0":                                # Impõe I_{j,48} >= I_{j,0}
+        for j in range(R): hmin_c[j * T + (T - 1)] = I_0[j]
+    elif cond_terminal == "usual":                           # Impõe I_{j,48} >= volume final do Usual
+        for j in range(R): hmin_c[j * T + (T - 1)] = I_us_c[j, -1]
+
+    M_c_s = M_c / h_max_vec[:, None]                         # Jacobiana escalada por h_max
+
+    # SLSQP para o cenário extra
+    t0_c = time.perf_counter()
+    res_sc = minimize(
+        lambda u: (objetivo_e_gradiente(u)[0] / f_scale, objetivo_e_gradiente(u)[1] / f_scale),
+        u0, jac=True, method="SLSQP", bounds=bounds,
+        constraints=[
+            {"type": "ineq", "fun": lambda u: (b_c + M_c @ u - hmin_c) / h_max_vec, "jac": lambda u: M_c_s},
+            {"type": "ineq", "fun": lambda u: (h_max_vec - (b_c + M_c @ u)) / h_max_vec, "jac": lambda u: -M_c_s},
+        ],
+        options={"ftol": 1e-8, "maxiter": 600},
+    )
+    t_sc = time.perf_counter() - t0_c
+    I_sc = (b_c + M_c @ res_sc.x).reshape((R, T))
+    viol_sc = max(0.0, np.max(hmin_c - I_sc.ravel()), np.max(I_sc.ravel() - h_max_vec))
+    fl_sc, _, _, f_sc = decompor_custo(res_sc.x)
+
+    # Lagrangeano Aumentado (regra condicional) para o cenário extra
+    la_c = None
+    if rodar_la:
+        t0_c = time.perf_counter()
+        u_ac = u0.copy()
+        l1, l2, mu_c, v_ant = np.zeros(R * T), np.zeros(R * T), 20.0, np.inf
+        for k_c in range(30):
+            def al_c(u):
+                fv, gf = objetivo_e_gradiente(u)
+                Iv = b_c + M_c @ u
+                g1, g2 = (hmin_c - Iv) / h_max_vec, (Iv - h_max_vec) / h_max_vec
+                s1, s2 = np.maximum(0.0, l1 + mu_c * g1), np.maximum(0.0, l2 + mu_c * g2)
+                L = fv / f_scale + (0.5 / mu_c) * (np.sum(s1**2 - l1**2) + np.sum(s2**2 - l2**2))
+                return L, gf / f_scale + M_c_s.T @ (s2 - s1)
+            rsub_c = minimize(al_c, u_ac, jac=True, method="L-BFGS-B", bounds=bounds,
+                              options={"ftol": 1e-11, "gtol": 1e-8, "maxiter": 400})
+            u_ac = rsub_c.x
+            Iv = b_c + M_c @ u_ac
+            g1, g2 = (hmin_c - Iv) / h_max_vec, (Iv - h_max_vec) / h_max_vec
+            vm3 = max(0.0, np.max(hmin_c - Iv), np.max(Iv - h_max_vec))
+            l1, l2 = np.maximum(0.0, l1 + mu_c * g1), np.maximum(0.0, l2 + mu_c * g2)
+            if vm3 < 1e-4 and rsub_c.success:
+                break
+            if vm3 > 0.5 * v_ant:
+                mu_c = min(mu_c * 3.0, 1e6)
+            v_ant = vm3
+        la_c = {"iter": k_c + 1, "viol": vm3, "tempo": time.perf_counter() - t0_c, "f": objetivo_e_gradiente(u_ac)[0]}
+
+    return {"u_s": res_sc.x, "I_s": I_sc, "f_s": f_sc, "fl_s": fl_sc, "viol_s": viol_sc,
+            "iter_s": res_sc.nit, "tempo_s": t_sc, "f_u": f_us_c, "fl_u": fl_us_c, "la": la_c}
+
+# --- 9.4 Comparação justa de economia por restrição terminal (Tabela 5) ---
+cen_i0  = resolver_cenario_extra(theta_c=0.10, cond_terminal="I0", rodar_la=True)
+cen_usu = resolver_cenario_extra(theta_c=0.10, cond_terminal="usual", rodar_la=False)
+
+print("\n=== TABELA 5: COMPARAÇÃO JUSTA POR RESTRIÇÃO TERMINAL (theta = 10%) ===")
+print(f"{'Cenário':<26} | {'Econ. em f':>10} | {'Econ. Linear':>12} | {'Custo Linear Otim.':>18}")
+print("-" * 74)
+for lbl, f_u_v, f_o_v, fl_u_v, fl_o_v in [
+    ("Sem restrição terminal", ft_u, ft_o, fl_u, fl_o),
+    ("Devolver I_48 >= I_0", cen_i0["f_u"], cen_i0["f_s"], cen_i0["fl_u"], cen_i0["fl_s"]),
+    ("Mesmo final do Usual", cen_usu["f_u"], cen_usu["f_s"], cen_usu["fl_u"], cen_usu["fl_s"]),
+]:
+    print(f"{lbl:<26} | {(f_u_v-f_o_v)/f_u_v*100:9.1f}% | {(fl_u_v-fl_o_v)/fl_u_v*100:11.1f}% | {fl_o_v:18,.2f}")
+
+# --- 9.5 Múltiplas instâncias e comparação SLSQP vs LA (Tabelas 6 e 7) ---
+print("\n=== TABELAS 6 E 7: MÚLTIPLAS INSTÂNCIAS (I_48 >= I_0) E TRANSFERÊNCIAS ATIVAS ===")
+print(f"{'theta':<6} | {'Usual Lin':>10} | {'Otim Lin':>10} | {'Econ':>6} | {'Otim f*':>10} | "
+      f"{'SLSQP (it/viol/t)':>21} | {'LA (it/viol/t)':>19} | {'max z':>5}")
+print("-" * 106)
+for th_val in [0.0, 0.10, 0.20]:
+    c_res = cen_i0 if th_val == 0.10 else resolver_cenario_extra(theta_c=th_val, cond_terminal="I0", rodar_la=True)
+    _, z_c = unpack(c_res["u_s"])
+    econ_l = (c_res["fl_u"] - c_res["fl_s"]) / c_res["fl_u"] * 100.0
+    s_txt = f"{c_res['iter_s']:2d}/{c_res['viol_s']:.1e}/{c_res['tempo_s']:.2f}s"
+    a_txt = f"{c_res['la']['iter']:2d}/{c_res['la']['viol']:.1e}/{c_res['la']['tempo']:.2f}s"
+    print(f"{th_val*100:4.0f}%  | {c_res['fl_u']:10,.2f} | {c_res['fl_s']:10,.2f} | {econ_l:5.1f}% | "
+          f"{c_res['f_s']:10,.2f} | {s_txt:>21} | {a_txt:>19} | {z_c.max():5.2f}")
+    for e_idx, (o, de) in enumerate(transf_edges):
+        nz = np.where(z_c[e_idx] > 1e-3)[0]                  # Horas em que a transferência foi ativada
+        if len(nz) > 0:
+            print(f"       -> Transferência ativa {o+1}->{de+1}: máx={z_c[e_idx].max():.3f}, horas={[int(h) for h in nz+1]}")
+
+# --- 9.6 Dados da Figura 1 (Trajetória de 48h do Reservatório 4) ---
+print("\n=== FIGURA 1: VOLUME DO RESERVATÓRIO 4 AO LONGO DAS 48h (m3, theta = 10%) ===")
+print("  Usual          :", [round(float(v), 1) for v in I_usual[3]])
+print("  Otim. (s/ rest):", [round(float(v), 1) for v in I_slsqp[3]])
+print("  Otim. (I48>=I0):", [round(float(v), 1) for v in cen_i0["I_s"][3]])
