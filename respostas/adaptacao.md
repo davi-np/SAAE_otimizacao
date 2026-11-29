@@ -14,7 +14,7 @@ No modelo de Soler et al. (2016), as variáveis de **controle** das bombas já s
 As binárias são **auxiliares**, e existem só para cobrar o custo de acionamento:
 
 - $y_{jt} \in \{0,1\}$: houve captação na hora $t$? A restrição $x_{jt} \le y_{jt}$ força $y = 1$ sempre que $x > 0$.
-- $\alpha_{jt} \in \{0,1\}$: a bomba foi **acionada** na hora $t$? A restrição $\alpha_{jt} \ge y_{jt} - y_{j,t-1}$ força $\alpha = 1$ quando a bomba não operou na hora anterior e opera nesta.
+- $\alpha_{jt} \in \{0,1\}$: a bomba foi **acionada** na hora $t$? A restrição $\alpha_{jt} \ge y_{jt} - x_{j,t-1}$ (restrição 3 do artigo) força $\alpha = 1$ sempre que a bomba opera nesta hora e **não** ficou ligada a hora anterior inteira ($x_{j,t-1} < 1$). Só escapa do custo quem vem de uma hora com a bomba ligada o tempo todo. O estado antes do início é dado por $x_{j0}$.
 
 Ou seja, eliminar as binárias equivale a **eliminar o custo de acionamento**.
 
@@ -67,7 +67,7 @@ O termo quadrático **premia espalhar o bombeamento**. No modelo linear do artig
 
 ## 3. Suavização: custo de acionamento $\to$ $\rho\,(x_{jt} - x_{j,t-1})^2$
 
-**No artigo:** cada vez que a bomba é ligada, paga-se $sc_{jt}$ (igual a 1 nas instâncias). A restrição $\alpha_{jt} \ge y_{jt} - y_{j,t-1}$ força $\alpha = 1$ quando a bomba passa de desligada para ligada. O objetivo é evitar operação intermitente.
+**No artigo:** cada vez que a bomba é ligada, paga-se $sc_{jt}$ (igual a 1 nas instâncias). A restrição $\alpha_{jt} \ge y_{jt} - x_{j,t-1}$ força $\alpha = 1$ quando a bomba opera e não ficou ligada a hora anterior inteira. O objetivo é evitar operação intermitente.
 
 **Na adaptação:** a "variação de rotação" entre horas vizinhas é penalizada quadraticamente, com $\rho = 15$ e $x_{j,0} = 0$ (bombas desligadas antes do início).
 

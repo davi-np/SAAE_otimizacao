@@ -119,6 +119,28 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
 /* conclusão */
 .take{display:grid;grid-template-columns:56px 1fr;gap:6px 14px;align-items:start}
 .take .n{font-family:var(--serif);font-weight:600;font-size:40px;line-height:1;color:var(--teal)}
+
+/* equação diagramática (slide 5) */
+.eqcard{padding:54px 20px 50px}
+.eqd{display:flex;align-items:center;justify-content:center;gap:6px;font-size:25px;white-space:nowrap}
+.eqd .m{display:inline-flex;align-items:center}
+.grp{position:relative;display:inline-flex;align-items:center;align-self:stretch;gap:6px;padding:0 2px}
+.grp::before{content:"";position:absolute;left:4px;right:4px;top:-20px;height:12px;border:2px solid var(--line-2);border-bottom:none;border-radius:8px 8px 0 0}
+.grp::after{content:attr(data-label);position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--card);padding:0 10px;white-space:nowrap}
+.term{position:relative;display:inline-flex;align-items:center;padding:6px 9px;border-radius:9px;background:var(--kbg);box-shadow:inset 0 -3px 0 var(--kc)}
+.term::before{content:"";position:absolute;left:50%;bottom:-14px;width:2px;height:14px;background:var(--kc)}
+.term::after{content:attr(data-n);position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--kc);color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;display:grid;place-items:center}
+.k1{--kc:#6b7682;--kbg:#efede7}
+.k2{--kc:var(--teal);--kbg:var(--teal-soft)}
+.k3{--kc:var(--orange);--kbg:var(--orange-soft)}
+.legend3{margin-top:20px;gap:20px;align-items:stretch}
+.legend3 .card{flex:1;padding:18px 22px;border-top:4px solid var(--kc);display:flex;flex-direction:column;gap:10px}
+.legend3 .hd{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--navy)}
+.legend3 .badge{flex:none;width:26px;height:26px;border-radius:50%;background:var(--kc);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.legend3 .map{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);background:var(--kbg);border-radius:7px;padding:5px 10px;width:fit-content}
+.legend3 .map .to{color:var(--kc);font-weight:700}
+.legend3 .map b{color:var(--ink)}
+.legend3 p{font-size:17px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -252,33 +274,62 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
         <div style="height:1px;background:var(--line);margin:2px 0 0"></div>
         $$I_{jt} = (1-\theta)\,I_{j,t-1} + v_j\,x_{jt} + (\text{entra}) - (\text{sai}) - d_{jt}$$
         $$h^{\min}_j \le I_{jt} \le h^{\max}_j$$
-        $$x_{jt} \le y_{jt}, \qquad \alpha_{jt} \ge y_{jt} - y_{j,t-1}$$
+        $$x_{jt} \le y_{jt}, \qquad \alpha_{jt} \ge y_{jt} - x_{j,t-1}$$
         $$x,\, z \in [0,1], \qquad y,\, \alpha \in \{0,1\}$$
       </div>
       <div class="col f1" style="gap:16px">
         <div class="callout"><b>x e z já são contínuos:</b> fração da hora em que cada bomba fica ligada.</div>
-        <div class="callout warm"><b>y e α são binárias</b> e servem só para cobrar o custo de acionamento <i>sc</i> a cada vez que a bomba é ligada.</div>
+        <div class="callout warm"><b>y e α são binárias</b> e servem só para cobrar o custo de acionamento <i>sc</i>, que só não é pago se a bomba ficou ligada a hora anterior inteira.</div>
         <div class="callout gray"><b>Linear inteiro-misto:</b> o artigo resolve com CPLEX e com uma heurística. Fora do escopo de otimização não-linear contínua.</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5 · Modelo adaptado: as adaptações -->
+<!-- 5 · Modelo adaptado: a função de custo, termo a termo -->
 <section class="slide" data-sec="2">
   <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
-  <h2>Do modelo inteiro-misto a um problema contínuo</h2>
-  <div class="body">
-    <div class="card" style="padding:12px 24px">
-      <table style="font-size:19px">
-        <tr><th style="width:26%">No artigo</th><th style="width:36%">Na adaptação</th><th>Por quê</th></tr>
-        <tr><td>Custo de acionamento $sc\cdot\alpha$, com binárias $y$ e $\alpha$</td><td style="background:var(--teal-soft)">Penalidade de variação de rotação $\rho\,(x_t - x_{t-1})^2$, $\rho = 15$</td><td><b>É aqui que as binárias somem.</b> Continua desestimulando partidas e paradas bruscas</td></tr>
-        <tr><td>Custo linear $c\cdot x$</td><td style="background:var(--teal-soft)">$c\cdot(x + \beta x^2)$, $\beta = 0{,}35$</td><td>Vazão alta custa mais que proporcionalmente (perda de carga)</td></tr>
-        <tr><td>$x$ = fração do <b>tempo</b> ligada</td><td>$x$ = fração da <b>vazão</b> (inversor de frequência)</td><td>$x$ já era contínuo; a reinterpretação justifica fisicamente o custo que cresce com a vazão</td></tr>
-        <tr><td>Volumes $I_{jt}$ como variáveis</td><td>$I_{jt}$ eliminados: $I = b + M\,u$</td><td>Sobram só desigualdades lineares e limites de caixa</td></tr>
-      </table>
+  <h2>A nova função de custo, termo a termo</h2>
+  <div class="body" style="padding-top:8px">
+    <div class="card eqcard">
+      <div class="eqd">
+        <span class="m">$f(x,z) \;=$</span>
+        <span class="grp" data-label="captação · 4 bombas">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{j=1}^{4}\Big[$</span>
+          <span class="term k1" data-n="1">$c_{jt}\,x_{jt}$</span>
+          <span class="m">$+$</span>
+          <span class="term k2" data-n="2">$\beta\,c_{jt}\,x_{jt}^{2}$</span>
+          <span class="m">$+$</span>
+          <span class="term k3" data-n="3">$\rho\,(x_{jt}-x_{j,t-1})^{2}$</span>
+          <span class="m">$\Big]$</span>
+        </span>
+        <span class="m">$+$</span>
+        <span class="grp" data-label="transferência · 4 ligações">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{e=1}^{4}\Big[$</span>
+          <span class="term k1" data-n="1">$\gamma_{e}\,z_{et}$</span>
+          <span class="m">$+$</span>
+          <span class="term k2" data-n="2">$\beta\,\gamma_{e}\,z_{et}^{2}$</span>
+          <span class="m">$\Big]$</span>
+        </span>
+      </div>
     </div>
-    <p class="callout" style="margin-top:20px">Só apagar $y$ e $\alpha$ daria a relaxação linear do artigo, que ainda é um PL. São os termos com $\beta$ e $\rho$ (em destaque) que tornam o objetivo genuinamente não-linear.</p>
+    <div class="row legend3">
+      <div class="card k1">
+        <div class="hd"><span class="badge">1</span><span>Energia das bombas</span></div>
+        <div class="map"><span>Artigo: $c\,x$, $\gamma\,z$</span><span class="to">→</span><span><b>mantido</b></span></div>
+        <p>Tarifa × fração de operação. A tarifa $c$ dobra na ponta.</p>
+      </div>
+      <div class="card k2">
+        <div class="hd"><span class="badge">2</span><span>Perda de carga · <span class="nc">β</span> = 0,35</span></div>
+        <div class="map"><span>Artigo: não existe</span><span class="to">→</span><span><b>novo</b></span></div>
+        <p>Com $x$ como fração da <b>vazão</b> (inversor de frequência), vazão alta custa mais que proporcionalmente.</p>
+      </div>
+      <div class="card k3">
+        <div class="hd"><span class="badge">3</span><span>Variação de rotação · <span class="nc">ρ</span> = 15</span></div>
+        <div class="map"><span>Artigo: $sc\cdot\alpha$</span><span class="to">→</span><span><b>substituído</b></span></div>
+        <p>Penaliza mudanças bruscas entre horas vizinhas. <b>É aqui que as binárias $y$ e $\alpha$ somem.</b></p>
+      </div>
+    </div>
   </div>
 </section>
 
