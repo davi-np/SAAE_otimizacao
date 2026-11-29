@@ -98,10 +98,10 @@ Economia obtida com a otimização: **33,04%** de redução no custo total em re
 
 ## Integrantes do grupo
 
-- [Nome Completo 1 — Nº USP]
-- [Nome Completo 2 — Nº USP]
-- [Nome Completo 3 — Nº USP]
-- [Nome Completo 4 — Nº USP]
+Caio Corrêa Chaves - 15444406
+Daniel Alves de Morais - 16860858 
+Davi Nascimento Pereira - 16906368 
+Gustavo Silva Lima - 16907230 
 
 ## Referência
 
