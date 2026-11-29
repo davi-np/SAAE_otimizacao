@@ -156,7 +156,8 @@ erro_grad = check_grad(
     lambda u: objetivo_e_gradiente(u)[1],
     u0
 )
-print(f"Verificação do gradiente (check_grad): erro = {erro_grad:.2e}")
+erro_grad_rel = erro_grad / np.linalg.norm(objetivo_e_gradiente(u0)[1])  # Erro relativo ao tamanho do gradiente
+print(f"Verificação do gradiente (check_grad): erro absoluto = {erro_grad:.2e} | erro relativo = {erro_grad_rel:.2e}")
 
 # ==============================================================================
 # 5. MÉTODO 1: SLSQP (Sequential Least Squares Programming)
@@ -198,7 +199,7 @@ pen_rho = 20.0                         # Parâmetro inicial de penalidade quadr�
 viol_anterior = np.inf                 # Guarda a violação da iteração anterior (regra condicional)
 hist_aug = []                          # Lista para guardar histórico (iteração, custo, violação)
 
-for k in range(25):                    # Laço externo: no máximo 25 atualizações de multiplicadores
+for k in range(40):                    # Laço externo: no máximo 40 atualizações de multiplicadores
     def aug_lag_and_grad(u):
         """Monta o Lagrangeano Aumentado e seu gradiente para o subproblema k."""
         f_val, g_f = objetivo_e_gradiente(u)  # Avalia custo original e gradiente
@@ -245,14 +246,14 @@ for k in range(25):                    # Laço externo: no máximo 25 atualizaç
     lam1 = np.maximum(0.0, lam1 + pen_rho * g1_cur)
     lam2 = np.maximum(0.0, lam2 + pen_rho * g2_cur)
 
-    if viol_m3 < 1e-4:                 # Critério de parada: violação menor que 0,0001 m3
+    if viol_m3 < 1e-4 and res_sub.success:  # Parada: violação < 0,0001 m3 e subproblema convergido
         break                          # Encerra o laço externo
 
     if viol_m3 > 0.5 * viol_anterior:
         pen_rho = min(pen_rho * 3.0, 1e6)
     viol_anterior = viol_m3                 # Atualiza referência para a próxima iteração
 
-    tempo_aug = time.perf_counter() - t0   # Calcula tempo total do Lagrangeano Aumentado
+tempo_aug = time.perf_counter() - t0   # Calcula tempo total do Lagrangeano Aumentado
 
 # ==============================================================================
 # 7. SIMULAÇÃO DO MÉTODO USUAL (SEM OTIMIZAÇÃO — Seção 4.5 do artigo)
@@ -449,7 +450,7 @@ def resolver_cenario_extra(theta_c=0.10, cond_terminal="I0", rodar_la=True):
         t0_c = time.perf_counter()
         u_ac = u0.copy()
         l1, l2, mu_c, v_ant = np.zeros(R * T), np.zeros(R * T), 20.0, np.inf
-        for k_c in range(30):
+        for k_c in range(40):
             def al_c(u):
                 fv, gf = objetivo_e_gradiente(u)
                 Iv = b_c + M_c @ u
@@ -501,6 +502,7 @@ for th_val in [0.0, 0.10, 0.20]:
     a_txt = f"{c_res['la']['iter']:2d}/{c_res['la']['viol']:.1e}/{c_res['la']['tempo']:.2f}s"
     print(f"{th_val*100:4.0f}%  | {c_res['fl_u']:10,.2f} | {c_res['fl_s']:10,.2f} | {econ_l:5.1f}% | "
           f"{c_res['f_s']:10,.2f} | {s_txt:>21} | {a_txt:>19} | {z_c.max():5.2f}")
+    print(f"       -> f* do Lagrangeano Aumentado: {c_res['la']['f']:,.2f}")
     for e_idx, (o, de) in enumerate(transf_edges):
         nz = np.where(z_c[e_idx] > 1e-3)[0]                  # Horas em que a transferência foi ativada
         if len(nz) > 0:
