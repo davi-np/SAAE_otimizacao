@@ -99,7 +99,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
 .cover .legend i{display:inline-block;width:22px;height:0;border-top:3px solid #5fd0c2;margin-right:8px;vertical-align:middle}
 .cover .legend i.d{border-top:2px dashed #f0a35e}
 
-/* barras de custo (slide 11) */
+/* barras de custo (slide 10) */
 .bars{display:flex;flex-direction:column;gap:22px}
 .bar .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .bar .name{font-weight:600;font-size:19px}
@@ -108,7 +108,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
 .bar .track{height:22px;background:#efece5;border-radius:6px;overflow:hidden}
 .bar .fill{height:100%;border-radius:6px}
 
-/* escada (slide 13) */
+/* escada (slide 12) */
 .stairs{display:grid;grid-template-columns:1fr 176px 1fr 176px 1fr;align-items:stretch}
 .stairs .card{display:flex;flex-direction:column}
 .stairs .num{font-family:var(--serif);font-weight:600;font-size:64px;line-height:1;color:var(--navy);margin:6px 0 12px}
@@ -141,6 +141,52 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
 .legend3 .map .to{color:var(--kc);font-weight:700}
 .legend3 .map b{color:var(--ink)}
 .legend3 p{font-size:17px;line-height:1.4}
+/* função de custo anotada (slide 4) */
+.s4 .eqcard{padding:42px 20px 24px}
+.s4 .eqd{font-size:28px;gap:8px}
+.s4 .grp{gap:8px}
+.s4 .sym{position:relative;display:inline-flex;align-items:center;padding:6px 12px;border-radius:9px;background:var(--kbg);box-shadow:inset 0 -3px 0 var(--kc)}
+.s4 .sym::after{content:attr(data-l);position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);font-family:var(--sans);font-size:14px;font-weight:600;line-height:1;color:var(--kt);white-space:nowrap}
+.s4 .pair{display:inline-flex;align-items:center;gap:5px}
+.s4 .tag{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;display:grid;place-items:center}
+.kd{--kc:#6b7682;--kbg:#efede7;--kt:#5b6672}
+.kx{--kc:var(--teal);--kbg:var(--teal-soft);--kt:var(--teal-ink)}
+.kb{--kc:var(--orange);--kbg:var(--orange-soft);--kt:#a24d10}
+.s4 .types{position:absolute;right:72px;top:46px;display:flex;gap:20px;font-size:15px;color:var(--muted)}
+.s4 .types span{display:flex;align-items:center;gap:8px}
+.s4 .types i{width:16px;height:16px;border-radius:5px;background:var(--kbg);box-shadow:inset 0 0 0 2px var(--kc)}
+.s4 .defs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+.s4 .defs .card{padding:14px 20px 12px;display:flex;flex-direction:column}
+.s4 .def{flex:1}
+.s4 .hd{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--navy);margin-bottom:10px}
+.s4 .def{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.3}
+.s4 .def+.def{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.s4 .def .s{display:grid;place-items:center;height:40px;border-radius:8px;background:var(--kbg);box-shadow:inset 0 -3px 0 var(--kc);font-size:19px}
+.s4 .def em{display:block;font-style:normal;font-weight:600;font-size:15px;color:var(--kt)}
+.s4 .strip{display:grid;grid-template-columns:auto auto auto 1fr;gap:12px;margin-top:14px;align-items:stretch}
+.s4 .cell{background:#efece5;border:1px solid var(--line);border-radius:10px;padding:9px 14px 10px;font-size:15px;white-space:nowrap}
+.s4 .cell .label{font-size:12px;margin-bottom:4px}
+.s4 .cell:not(.end){display:flex;flex-direction:column;justify-content:center}
+.s4 .cell.end{background:var(--navy);border-color:var(--navy);color:#dfe7ef;white-space:normal;line-height:1.32;display:flex;align-items:center}
+.s4 .cell.end b{color:#fff}
+/* construção de b, M e u (slide 6) */
+.s6 .top{margin-top:8px;display:grid;grid-template-columns:220px 1fr;gap:18px}
+.s6 .top .dark{display:grid;place-items:center;padding:0;color:#fff;font-size:31px}
+.s6 .eqcard{padding:34px 14px 12px;display:grid;place-items:center}
+.s6 .eqd{font-size:20px}
+.s6 .grp.kd::before,.s6 .grp.kx::before{border-color:var(--kc)}
+.s6 .grp::after{color:var(--kt);text-transform:none;letter-spacing:.02em;font-size:14px}
+.s6 .grp::before{top:-8px}.s6 .grp::after{top:-18px}
+.s6 .parts{display:grid;grid-template-columns:1fr 1fr 1.36fr;gap:18px;margin-top:14px}
+.s6 .parts .card{padding:12px 20px 14px;border-top:4px solid var(--kc);display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.36}
+.s6 .hd{display:flex;align-items:baseline;gap:10px;font-size:26px;line-height:1.1;color:var(--navy)}
+.s6 .hd small{font-size:16px;color:var(--muted)}
+.s6 .ex{margin-top:auto;background:var(--kbg);border-radius:7px;padding:5px 12px;font-size:16px}
+.s6 .parts svg{display:block;width:100%}
+.s6 .ent{display:flex;justify-content:space-between;font-size:15px;white-space:nowrap}
+.s6 .ent i{display:inline-block;width:13px;height:13px;margin-right:5px;clip-path:polygon(0 0,0 100%,100% 100%)}
+.s6 .gain{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:18px;color:var(--muted)}
+.s6 .gain b{font-family:var(--serif);font-size:24px;color:var(--navy);margin-right:8px}
 </style>
 </head>
 <body>
@@ -264,24 +310,53 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
 </section>
 
 <!-- 4 · Modelo do artigo -->
-<section class="slide" data-sec="1">
+<section class="slide s4" data-sec="1">
   <div class="eyebrow"><span class="num">02</span>Modelo do artigo</div>
   <h2>O modelo original é linear inteiro-misto</h2>
-  <div class="body">
-    <div class="row" style="gap:36px;align-items:center">
-      <div class="card f14" style="font-size:21px;padding:14px 30px 18px">
-        $$\min\; \sum_{t}\sum_{j}\big(c_{jt}\,x_{jt} + sc_{jt}\,\alpha_{jt}\big) + \sum_{t}\sum_{e}\gamma_{e}\,z_{et}$$
-        <div style="height:1px;background:var(--line);margin:2px 0 0"></div>
-        $$I_{jt} = (1-\theta)\,I_{j,t-1} + v_j\,x_{jt} + (\text{entra}) - (\text{sai}) - d_{jt}$$
-        $$h^{\min}_j \le I_{jt} \le h^{\max}_j$$
-        $$x_{jt} \le y_{jt}, \qquad \alpha_{jt} \ge y_{jt} - x_{j,t-1}$$
-        $$x,\, z \in [0,1], \qquad y,\, \alpha \in \{0,1\}$$
+  <div class="types"><span class="kd"><i></i>dado (custo)</span><span class="kx"><i></i>decisão contínua</span><span class="kb"><i></i>decisão binária</span></div>
+  <div class="body" style="padding-top:8px">
+    <div class="card eqcard">
+      <div class="eqd">
+        <span class="m">$\min$</span>
+        <span class="grp" data-label="captação · 4 bombas × 48 horas">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{j=1}^{4}\Big($</span>
+          <span class="tag">A</span>
+          <span class="pair"><span class="sym kd" data-l="custo/h">$c_{jt}$</span><span class="sym kx" data-l="quanto">$x_{jt}$</span></span>
+          <span class="m">$+$</span>
+          <span class="tag">B</span>
+          <span class="pair"><span class="sym kd" data-l="partida">$sc_{jt}$</span><span class="sym kb" data-l="ligou?">$\alpha_{jt}$</span></span>
+          <span class="m">$\Big)$</span>
+        </span>
+        <span class="m">$+$</span>
+        <span class="grp" data-label="transferência · 4 ligações">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{e=1}^{4}$</span>
+          <span class="tag">C</span>
+          <span class="pair"><span class="sym kd" data-l="custo/h">$\gamma_{e}$</span><span class="sym kx" data-l="quanto">$z_{et}$</span></span>
+        </span>
       </div>
-      <div class="col f1" style="gap:16px">
-        <div class="callout"><b>x e z já são contínuos:</b> fração da hora em que cada bomba fica ligada.</div>
-        <div class="callout warm"><b>y e α são binárias</b> e servem só para cobrar o custo de acionamento <i>sc</i>, que só não é pago se a bomba ficou ligada a hora anterior inteira.</div>
-        <div class="callout gray"><b>Linear inteiro-misto:</b> o artigo resolve com CPLEX e com uma heurística. Fora do escopo de otimização não-linear contínua.</div>
+    </div>
+    <div class="defs">
+      <div class="card">
+        <div class="hd"><span class="tag">A</span>Manter a bomba ligada</div>
+        <div class="def kd"><div class="s">$c_{jt}$</div><div>custo da bomba <i>j</i> ligada por 1 hora<em>100 a 800; dobra na ponta</em></div></div>
+        <div class="def kx"><div class="s">$x_{jt}$</div><div>fração da hora <i>t</i> em que a bomba <i>j</i> fica ligada<em>entre 0 e 1 · 0,5 = 30 min</em></div></div>
       </div>
+      <div class="card">
+        <div class="hd"><span class="tag">B</span>Acionar a bomba</div>
+        <div class="def kd"><div class="s">$sc_{jt}$</div><div>custo fixo de cada acionamento da bomba <i>j</i><em>1 em todas as bombas e horas</em></div></div>
+        <div class="def kb"><div class="s">$\alpha_{jt}$</div><div>a bomba <i>j</i> foi acionada na hora <i>t</i>?<em>0 ou 1 · não paga se já vinha ligada a hora anterior inteira</em></div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><span class="tag">C</span>Transferir entre reservatórios</div>
+        <div class="def kd"><div class="s">$\gamma_{e}$</div><div>custo da ligação <i>e</i> ativa por 1 hora<em>3 (gravidade) a 30 (bombeada)</em></div></div>
+        <div class="def kx"><div class="s">$z_{et}$</div><div>fração da hora <i>t</i> em que a ligação <i>e</i> transfere água<em>entre 0 e 1 · sem custo de partida</em></div></div>
+      </div>
+    </div>
+    <div class="strip">
+      <div class="cell"><div class="label gray">Balanço de água</div>$I_{jt}=(1-\theta)I_{j,t-1}+v_jx_{jt}+\text{entra}-\text{sai}-d_{jt}$</div>
+      <div class="cell"><div class="label gray">Volume</div>$h^{\min}_j\le I_{jt}\le h^{\max}_j$</div>
+      <div class="cell"><div class="label gray">Acionamento · <span class="nc">y</span> = há captação?</div>$x_{jt}\le y_{jt},\;\; \alpha_{jt}\ge y_{jt}-x_{j,t-1}$</div>
+      <div class="cell end"><div><b>y e α são binárias</b> e só servem para cobrar <b>B</b>. O artigo usa CPLEX e heurística: fora do nosso escopo contínuo.</div></div>
     </div>
   </div>
 </section>
@@ -333,69 +408,47 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 6 · Modelo adaptado: os dois termos -->
-<section class="slide" data-sec="2">
-  <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
-  <h2>Dois termos tornam o objetivo não-linear</h2>
-  <div class="body">
-    <div class="row">
-      <div class="card f1 col" style="gap:14px">
-        <div class="label" style="margin:0">Perda de carga · <span class="nc">β</span> = 0,35</div>
-        <div class="big" style="font-size:36px">$c\cdot(x + \beta x^2)$</div>
-        <p class="small">A mesma água, bombeada de dois jeitos:</p>
-        <table style="font-size:19px">
-          <tr><th>Estratégia</th><th class="n">Custo</th></tr>
-          <tr><td>1 hora a 100%</td><td class="n">1,35 c</td></tr>
-          <tr style="background:var(--teal-soft)"><td><b>2 horas a 50%</b></td><td class="n"><b>1,175 c</b></td></tr>
-        </table>
-        <p class="xs muted">Premia espalhar o bombeamento. Simplificação convexa: na prática a potência cresce mais rápido (≈ cubo da rotação).</p>
-      </div>
-      <div class="card f1 col" style="gap:14px">
-        <div class="label" style="margin:0">Variação de rotação · <span class="nc">ρ</span> = 15</div>
-        <div class="big" style="font-size:36px">$\rho\,(x_t - x_{t-1})^2$</div>
-        <p class="small">Penaliza mudanças entre horas vizinhas:</p>
-        <table style="font-size:19px">
-          <tr><th>Transição</th><th class="n">Penalidade</th></tr>
-          <tr><td>0 → 1 direto</td><td class="n">15</td></tr>
-          <tr style="background:var(--teal-soft)"><td><b>0 → 0,5 → 1</b></td><td class="n"><b>7,5</b></td></tr>
-        </table>
-        <p class="xs muted">Representa o desgaste e o golpe de aríete em mudanças bruscas. Peso pequeno perto das tarifas (100 a 1.600).</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 7 · Modelo adaptado: volumes afins -->
-<section class="slide" data-sec="2">
+<!-- 6 · Modelo adaptado: volumes afins -->
+<section class="slide s6" data-sec="2">
   <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
   <h2>Os volumes viram uma função afim das bombas</h2>
-  <div class="body">
-    <div class="row" style="gap:40px;align-items:center">
-      <div class="col f12" style="gap:20px">
-        <div class="card dark" style="text-align:center;padding:10px 24px;font-size:36px;color:#fff">$$I = b + M\,u$$</div>
-        <p>Desenrolando o balanço $I_{jt} = (1-\theta)\,I_{j,t-1} + q_{jt}$, cada volume passa a depender só das decisões $u = (x, z)$.</p>
-        <div class="row" style="gap:16px">
-          <div class="card stat f1" style="padding:18px 22px"><div class="v" style="font-size:38px">576 → 384</div><div class="l">variáveis</div></div>
-          <div class="card stat f1" style="padding:18px 22px"><div class="v" style="font-size:38px">192 → 0</div><div class="l">igualdades de balanço</div></div>
+  <div class="body" style="padding-top:8px">
+    <div class="top">
+      <div class="card dark">$I = b + M\,u$</div>
+      <div class="card eqcard">
+        <div class="eqd">
+          <span class="m">$I_{jt} \;=$</span>
+          <span class="grp kd" data-label="b · não depende das bombas"><span class="m">$\displaystyle(1-\theta)^{t} I_{j0} - \sum_{s=1}^{t}(1-\theta)^{t-s} d_{js}$</span></span>
+          <span class="m">$+$</span>
+          <span class="grp kx" data-label="M u · linear em x e z"><span class="m">$\displaystyle\sum_{s=1}^{t}(1-\theta)^{t-s}\Big(v_j x_{js} + \sum_{e:\,i\to j} w_e z_{es} - \sum_{e:\,j\to i} w_e z_{es}\Big)$</span></span>
         </div>
-        <p class="small muted">Todo ponto visitado pelo otimizador é fisicamente coerente.</p>
-      </div>
-      <div class="card col f1" style="gap:12px">
-        <div class="label" style="margin:0">Quanto sobra da água bombeada (<span class="nc">θ</span> = 10%)</div>
-        <table>
-          <tr><th>Bombeada há</th><th class="n">Sobra</th><th style="width:42%"></th></tr>
-          <tr><td>1 h</td><td class="n">90%</td><td><div style="height:12px;width:90%;background:var(--teal);border-radius:3px"></div></td></tr>
-          <tr><td>3 h</td><td class="n">73%</td><td><div style="height:12px;width:73%;background:var(--teal);border-radius:3px"></div></td></tr>
-          <tr><td>6 h</td><td class="n">53%</td><td><div style="height:12px;width:53%;background:var(--teal);border-radius:3px"></div></td></tr>
-          <tr><td>7 h</td><td class="n">48%</td><td><div style="height:12px;width:48%;background:var(--orange);border-radius:3px"></div></td></tr>
-        </table>
-        <p class="callout warm small">Como a ponta custa o dobro, adiantar o bombeamento só compensa até cerca de 6 h antes.</p>
       </div>
     </div>
+    <div class="parts">
+      <div class="card kx">
+        <div class="hd">$u$ <small>384 decisões</small></div>
+        <p>Todas as bombas empilhadas, hora a hora: 192 valores de $x$ e depois 192 de $z$.</p>
+        <svg viewBox="0 0 290 74" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Vetor u: quatro blocos x e quatro blocos z, 48 horas cada"><rect x="1" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="19" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">1</tspan></text><rect x="37" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="55" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">2</tspan></text><rect x="73" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="91" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">3</tspan></text><rect x="109" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="127" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">4</tspan></text><rect x="145" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="163" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">1</tspan></text><rect x="181" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="199" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">2</tspan></text><rect x="217" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="235" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">3</tspan></text><rect x="253" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="271" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">4</tspan></text><text x="73" y="14" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">captação</text><text x="217" y="14" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">transferência</text><text x="145" y="68" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">cada bloco: 48 horas</text></svg>
+        <div class="ex">Ex.: posição 50 = $x_{2,2}$</div>
+      </div>
+      <div class="card kd">
+        <div class="hd">$b$ <small>192 volumes</small></div>
+        <p>O volume de cada reservatório com <b>todas as bombas desligadas</b>:</p>
+        <p>volume inicial que resta após $t$ horas de perda, <b>menos</b> as demandas até $t$, também reduzidas pela perda.</p>
+        <div class="ex">Ex.: $b_{1,1} = 0{,}9\cdot 100 - d_{1,1}$</div>
+      </div>
+      <div class="card kx">
+        <div class="hd">$M$ <small>192 × 384 · linha = volume, coluna = decisão</small></div>
+        <svg viewBox="0 0 372 140" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Estrutura de blocos da matriz M: diagonal na parte x; origem e destino de cada ligação na parte z"><text x="116" y="12" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">captação x</text><text x="286" y="12" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">transferência z</text><text x="26" y="53" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">1</tspan></text><text x="26" y="78" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">2</tspan></text><text x="26" y="103" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">3</tspan></text><text x="26" y="128" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">4</tspan></text><text x="54.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">1</tspan></text><rect x="34" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="36,38 36,59 73,59" fill="#00897b"/><rect x="34" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="34" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="34" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="95.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">2</tspan></text><rect x="75" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="75" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="77,63 77,84 114,84" fill="#00897b"/><rect x="75" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="75" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="136.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">3</tspan></text><rect x="116" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="116" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="116" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="118,88 118,109 155,109" fill="#00897b"/><rect x="116" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="177.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">4</tspan></text><rect x="157" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="157" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="157" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="157" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="159,113 159,134 196,134" fill="#00897b"/><text x="224.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">1→2</text><rect x="204" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="206,38 206,59 243,59" fill="#d0661a"/><rect x="204" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="206,63 206,84 243,84" fill="#00897b"/><rect x="204" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="204" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="265.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">3→2</text><rect x="245" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="245" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="247,63 247,84 284,84" fill="#00897b"/><rect x="245" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="247,88 247,109 284,109" fill="#d0661a"/><rect x="245" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="306.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">3→4</text><rect x="286" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="286" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="286" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="288,88 288,109 325,109" fill="#d0661a"/><rect x="286" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="288,113 288,134 325,134" fill="#00897b"/><text x="347.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">4→3</text><rect x="327" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="327" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="327" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="329,88 329,109 366,109" fill="#00897b"/><rect x="327" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="329,113 329,134 366,134" fill="#d0661a"/></svg>
+        <div class="ent"><span><i style="background:var(--teal)"></i>entra: $+v_j$, $+w_e$</span><span><i style="background:var(--orange)"></i>sai: $-w_e$</span><span>tudo $\times\,(1-\theta)^{t-s}$, se $s\le t$</span></div>
+        <div class="ex">Ex.: $x_{1,1}$ em $I_{1,3}$: $70\cdot 0{,}9^{2} = 56{,}7$ m³</div>
+      </div>
+    </div>
+    <div class="gain"><span><b>576 → 384</b>variáveis</span><span><b>192 → 0</b>igualdades de balanço</span><span>Todo ponto visitado é fisicamente coerente.</span></div>
   </div>
 </section>
 
-<!-- 8 · Modelo adaptado: convexidade -->
+<!-- 7 · Modelo adaptado: convexidade -->
 <section class="slide" data-sec="2">
   <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
   <h2>O problema final é estritamente convexo</h2>
@@ -412,7 +465,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 9 · Métodos -->
+<!-- 8 · Métodos -->
 <section class="slide" data-sec="3">
   <div class="eyebrow"><span class="num">04</span>Métodos</div>
   <h2>Dois métodos, implementados de formas diferentes</h2>
@@ -436,7 +489,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 10 · Métodos: convergência do LA -->
+<!-- 9 · Métodos: convergência do LA -->
 <section class="slide" data-sec="3">
   <div class="eyebrow"><span class="num">04</span>Métodos</div>
   <h2>Lagrangeano Aumentado: convergência por iteração</h2>
@@ -503,7 +556,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 11 · Resultados: mesmo custo -->
+<!-- 10 · Resultados: mesmo custo -->
 <section class="slide" data-sec="4">
   <div class="eyebrow"><span class="num">05</span>Resultados</div>
   <h2>Os dois otimizadores chegam ao mesmo custo</h2>
@@ -526,7 +579,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 12 · Resultados: como o sistema opera -->
+<!-- 11 · Resultados: como o sistema opera -->
 <section class="slide" data-sec="4">
   <div class="eyebrow"><span class="num">05</span>Resultados<span class="sub">· Reservatório 4, o de maior custo</span></div>
   <h2>O otimizado fica no mínimo e enche antes da ponta</h2>
@@ -585,7 +638,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 13 · Resultados: comparação justa -->
+<!-- 12 · Resultados: comparação justa -->
 <section class="slide" data-sec="4">
   <div class="eyebrow"><span class="num">05</span>Resultados</div>
   <h2>Numa comparação justa, os 33% viram 17,3%</h2>
@@ -613,7 +666,7 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
   </div>
 </section>
 
-<!-- 14 · Conclusão -->
+<!-- 13 · Conclusão -->
 <section class="slide" data-sec="5">
   <div class="eyebrow"><span class="num">06</span>Conclusão</div>
   <h2>O que fica do trabalho</h2>
