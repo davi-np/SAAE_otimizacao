@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otimização SAAE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --navy:#13263b; --navy-2:#1c3550; --ink:#16283b; --muted:#5b6672;
+  --line:#e2ded4; --line-2:#cfcabd; --teal:#00897b; --teal-ink:#0a6a60; --teal-soft:#e3f1ee;
+  --orange:#d0661a; --orange-soft:#fbeee3; --band:#ece5d3;
+  --serif:"IBM Plex Serif",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(19,38,59,.06),0 10px 28px -16px rgba(19,38,59,.22);
+}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#cfccc4}
+body{font-family:var(--sans);color:var(--ink);font-size:22px;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"tnum" 0}
+.slide{position:relative;width:1280px;height:720px;margin:24px auto;background:var(--bg);padding:46px 72px 78px;overflow:hidden;display:flex;flex-direction:column}
+@media print{html,body{background:var(--bg)}.slide{margin:0;break-after:page}}
+
+/* cabeçalho */
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:12px}
+.eyebrow .num{display:inline-grid;place-items:center;min-width:34px;height:24px;padding:0 6px;border-radius:6px;background:var(--teal);color:#fff;font-size:13px;letter-spacing:.04em}
+.eyebrow .sub{color:var(--muted);font-weight:500}
+h1,h2{font-family:var(--serif);font-weight:600;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:44px;line-height:1.12}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-top:22px}
+
+/* texto */
+.muted{color:var(--muted)}
+.small{font-size:19px}
+.xs{font-size:15px}
+b,strong{font-weight:600}
+.serif{font-family:var(--serif)}
+.nc{text-transform:none}
+.katex{font-size:1.06em;text-transform:none}
+td .katex{white-space:nowrap}
+
+/* layout */
+.row{display:flex;gap:28px}
+.col{display:flex;flex-direction:column;gap:16px}
+.f1{flex:1}.f12{flex:1.2}.f14{flex:1.4}
+
+/* cartões */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 28px;box-shadow:var(--shadow)}
+.card.hl{border-color:var(--teal);box-shadow:inset 0 4px 0 var(--teal),var(--shadow)}
+.card.dark{background:var(--navy);border-color:var(--navy);color:#dfe7ef}
+.label{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:10px}
+.label.gray{color:var(--muted)}
+.big{font-family:var(--serif);font-size:32px;line-height:1.15;color:var(--navy);font-weight:600}
+
+/* tabelas */
+table{border-collapse:collapse;width:100%;font-size:19px}
+th{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:2px solid var(--ink)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.card table{margin:0 -4px}
+
+/* destaques */
+.callout{background:var(--teal-soft);border-radius:10px;padding:14px 18px 14px 20px;border-left:4px solid var(--teal);font-size:19px}
+.callout.warm{background:var(--orange-soft);border-left-color:var(--orange)}
+.callout.gray{background:#ece9e1;border-left-color:var(--muted)}
+.stat .v{font-family:var(--serif);font-weight:600;color:var(--navy);font-size:52px;line-height:1}
+.stat .l{font-size:17px;color:var(--muted);margin-top:8px;line-height:1.35}
+ul.clean{list-style:none;display:flex;flex-direction:column;gap:14px}
+ul.clean li{padding-left:24px;position:relative}
+ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:3px;background:var(--teal)}
+.key{display:inline-block;width:26px;height:0;border-top:3px solid var(--teal);vertical-align:middle;margin-right:8px}
+.key.dash{border-top:3px dashed var(--orange)}
+
+/* rodapé: progresso pelos 6 blocos */
+.foot{position:absolute;left:72px;right:72px;bottom:26px;display:flex;align-items:flex-end;gap:28px}
+.prog{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.prog div{font-size:12px;letter-spacing:.03em;color:#9aa1a8;padding-top:8px;border-top:3px solid var(--line-2);white-space:nowrap}
+.prog div.done{border-top-color:#9fb3c4;color:#7d8790}
+.prog div.on{border-top-color:var(--teal);color:var(--teal-ink);font-weight:600}
+.pg{font-family:var(--serif);font-size:16px;color:var(--muted);font-weight:500;min-width:28px;text-align:right}
+
+/* capa */
+.cover{background:radial-gradient(1200px 600px at 85% -10%,#24476b 0%,var(--navy) 55%);color:#dfe7ef;padding:64px 80px}
+.cover .eyebrow{color:#f0a35e}
+.cover h1{color:#fff;font-size:64px;line-height:1.06;max-width:980px;margin:6px 0 24px}
+.cover .lead{color:#c3cfdb;font-size:26px;max-width:1020px}
+.cover .who{margin-top:36px;display:flex;gap:40px}
+.cover .who div{display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:2px solid #f0a35e}
+.cover .who b{font-size:19px;font-weight:500;color:#fff}
+.cover .who span{font-size:15px;color:#9fb0c2;letter-spacing:.04em}
+.cover .motif{position:absolute;left:0;right:0;bottom:0;height:250px}
+.cover .legend{position:absolute;right:80px;bottom:262px;font-size:13px;color:#9fb0c2;display:flex;gap:20px;align-items:center}
+.cover .legend i{display:inline-block;width:22px;height:0;border-top:3px solid #5fd0c2;margin-right:8px;vertical-align:middle}
+.cover .legend i.d{border-top:2px dashed #f0a35e}
+
+/* barras de custo (slide 10) */
+.bars{display:flex;flex-direction:column;gap:22px}
+.bar .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.bar .name{font-weight:600;font-size:19px}
+.bar .name small{font-weight:400;color:var(--muted);font-size:16px;margin-left:8px}
+.bar .val{font-family:var(--serif);font-weight:600;font-size:28px;color:var(--navy);font-variant-numeric:tabular-nums}
+.bar .track{height:22px;background:#efece5;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+
+/* escada (slide 12) */
+.stairs{display:grid;grid-template-columns:1fr 176px 1fr 176px 1fr;align-items:stretch}
+.stairs .card{display:flex;flex-direction:column}
+.stairs .num{font-family:var(--serif);font-weight:600;font-size:64px;line-height:1;color:var(--navy);margin:6px 0 12px}
+.arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:16px;color:var(--muted);padding:0 10px;gap:8px;line-height:1.3}
+.arrow svg{flex:none}
+.arrow b{color:var(--ink)}
+
+/* conclusão */
+.take{display:grid;grid-template-columns:56px 1fr;gap:6px 14px;align-items:start}
+.take .n{font-family:var(--serif);font-weight:600;font-size:40px;line-height:1;color:var(--teal)}
+
+/* equação diagramática (slide 5) */
+.eqcard{padding:54px 20px 50px}
+.eqd{display:flex;align-items:center;justify-content:center;gap:6px;font-size:25px;white-space:nowrap}
+.eqd .m{display:inline-flex;align-items:center}
+.grp{position:relative;display:inline-flex;align-items:center;align-self:stretch;gap:6px;padding:0 2px}
+.grp::before{content:"";position:absolute;left:4px;right:4px;top:-20px;height:12px;border:2px solid var(--line-2);border-bottom:none;border-radius:8px 8px 0 0}
+.grp::after{content:attr(data-label);position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--card);padding:0 10px;white-space:nowrap}
+.term{position:relative;display:inline-flex;align-items:center;padding:6px 9px;border-radius:9px;background:var(--kbg);box-shadow:inset 0 -3px 0 var(--kc)}
+.term::before{content:"";position:absolute;left:50%;bottom:-14px;width:2px;height:14px;background:var(--kc)}
+.term::after{content:attr(data-n);position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--kc);color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;display:grid;place-items:center}
+.k1{--kc:#6b7682;--kbg:#efede7}
+.k2{--kc:var(--teal);--kbg:var(--teal-soft)}
+.k3{--kc:var(--orange);--kbg:var(--orange-soft)}
+.legend3{margin-top:20px;gap:20px;align-items:stretch}
+.legend3 .card{flex:1;padding:18px 22px;border-top:4px solid var(--kc);display:flex;flex-direction:column;gap:10px}
+.legend3 .hd{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--navy)}
+.legend3 .badge{flex:none;width:26px;height:26px;border-radius:50%;background:var(--kc);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.legend3 .map{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);background:var(--kbg);border-radius:7px;padding:5px 10px;width:fit-content}
+.legend3 .map .to{color:var(--kc);font-weight:700}
+.legend3 .map b{color:var(--ink)}
+.legend3 p{font-size:17px;line-height:1.4}
+/* função de custo anotada (slide 4) */
+.s4 .eqcard{padding:42px 20px 24px}
+.s4 .eqd{font-size:28px;gap:8px}
+.s4 .grp{gap:8px}
+.s4 .sym{position:relative;display:inline-flex;align-items:center;padding:6px 12px;border-radius:9px;background:var(--kbg);box-shadow:inset 0 -3px 0 var(--kc)}
+.s4 .sym::after{content:attr(data-l);position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);font-family:var(--sans);font-size:14px;font-weight:600;line-height:1;color:var(--kt);white-space:nowrap}
+.s4 .pair{display:inline-flex;align-items:center;gap:5px}
+.s4 .tag{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;display:grid;place-items:center}
+.kd{--kc:#6b7682;--kbg:#efede7;--kt:#5b6672}
+.kx{--kc:var(--teal);--kbg:var(--teal-soft);--kt:var(--teal-ink)}
+.kb{--kc:var(--orange);--kbg:var(--orange-soft);--kt:#a24d10}
+.s4 .types{position:absolute;right:72px;top:46px;display:flex;gap:20px;font-size:15px;color:var(--muted)}
+.s4 .types span{display:flex;align-items:center;gap:8px}
+.s4 .types i{width:16px;height:16px;border-radius:5px;background:var(--kbg);box-shadow:inset 0 0 0 2px var(--kc)}
+.s4 .defs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+.s4 .defs .card{padding:14px 20px 12px;display:flex;flex-direction:column}
+.s4 .def{flex:1}
+.s4 .hd{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--navy);margin-bottom:10px}
+.s4 .def{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.3}
+.s4 .def+.def{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.s4 .def .s{display:grid;place-items:center;height:40px;border-radius:8px;background:var(--kbg);box-shadow:inset 0 -3px 0 var(--kc);font-size:19px}
+.s4 .def em{display:block;font-style:normal;font-weight:600;font-size:15px;color:var(--kt)}
+.s4 .strip{display:grid;grid-template-columns:auto auto auto 1fr;gap:12px;margin-top:14px;align-items:stretch}
+.s4 .cell{background:#efece5;border:1px solid var(--line);border-radius:10px;padding:9px 14px 10px;font-size:15px;white-space:nowrap}
+.s4 .cell .label{font-size:12px;margin-bottom:4px}
+.s4 .cell:not(.end){display:flex;flex-direction:column;justify-content:center}
+.s4 .cell.end{background:var(--navy);border-color:var(--navy);color:#dfe7ef;white-space:normal;line-height:1.32;display:flex;align-items:center}
+.s4 .cell.end b{color:#fff}
+/* construção de b, M e u (slide 6) */
+.s6 .top{margin-top:8px;display:grid;grid-template-columns:220px 1fr;gap:18px}
+.s6 .top .dark{display:grid;place-items:center;padding:0;color:#fff;font-size:31px}
+.s6 .eqcard{padding:34px 14px 12px;display:grid;place-items:center}
+.s6 .eqd{font-size:20px}
+.s6 .grp.kd::before,.s6 .grp.kx::before{border-color:var(--kc)}
+.s6 .grp::after{color:var(--kt);text-transform:none;letter-spacing:.02em;font-size:14px}
+.s6 .grp::before{top:-8px}.s6 .grp::after{top:-18px}
+.s6 .parts{display:grid;grid-template-columns:1fr 1fr 1.36fr;gap:18px;margin-top:14px}
+.s6 .parts .card{padding:12px 20px 14px;border-top:4px solid var(--kc);display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.36}
+.s6 .hd{display:flex;align-items:baseline;gap:10px;font-size:26px;line-height:1.1;color:var(--navy)}
+.s6 .hd small{font-size:16px;color:var(--muted)}
+.s6 .ex{margin-top:auto;background:var(--kbg);border-radius:7px;padding:5px 12px;font-size:16px}
+.s6 .parts svg{display:block;width:100%}
+.s6 .ent{display:flex;justify-content:space-between;font-size:15px;white-space:nowrap}
+.s6 .ent i{display:inline-block;width:13px;height:13px;margin-right:5px;clip-path:polygon(0 0,0 100%,100% 100%)}
+.s6 .gain{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:18px;color:var(--muted)}
+.s6 .gain b{font-family:var(--serif);font-size:24px;color:var(--navy);margin-right:8px}
+/* passos numerados e código (slides 8 a 12) */
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:#efece5;color:var(--ink);border-radius:5px;padding:1px 6px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 22px;box-shadow:var(--shadow);font-size:16.5px;line-height:1.42}
+.step .c{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
+.step .c.t{background:var(--teal)}.step .c.o{background:var(--orange)}
+tr.la td{background:var(--teal-soft);font-weight:600}
+/* ===== interatividade (só na tela; o PDF não muda) ===== */
+.ui,.lab,.rtabs,.hit{display:none}
+@media screen{
+.hit{display:inline}
+/* destaque ligado: passar o mouse mostra, clicar fixa */
+[data-h]{transition:opacity .18s,filter .18s}
+.slide [data-h]{cursor:pointer}
+.slide.foco [data-h]:not(.act){opacity:.28}
+.slide.foco tr[data-h].act{background:var(--teal-soft)}
+/* barra de ferramentas */
+.ui.bar-ui{position:fixed;right:18px;bottom:16px;z-index:50;display:flex;gap:2px;align-items:center;background:var(--navy);border-radius:12px;padding:5px;box-shadow:0 8px 24px -8px rgba(0,0,0,.45);transition:opacity .3s}
+.bar-ui button{font:600 14px var(--sans);color:#dfe7ef;background:none;border:0;border-radius:8px;padding:7px 11px;cursor:pointer}
+.bar-ui button:hover{background:var(--navy-2)}
+.bar-ui button.main{background:var(--teal);color:#fff}
+.bar-ui button:focus-visible,.rtabs button:focus-visible{outline:2px solid #f0a35e;outline-offset:2px}
+.bar-ui .num-ui{color:#9fb0c2;font:500 14px var(--sans);min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.prog div{cursor:pointer}.prog div:hover{color:var(--teal-ink);border-top-color:var(--teal)}
+/* modo apresentação */
+body.present{overflow:hidden;background:#0c1826}
+body.present .slide{display:none;position:fixed;left:50%;top:50%;margin:0;transform:translate(-50%,-50%) scale(var(--k,1))}
+body.present .slide.cur{display:flex;animation:surge .28s ease-out}
+body.present.idle{cursor:none}body.present .bar-ui{opacity:0}body.present .bar-ui:hover,body.present .bar-ui:focus-within{opacity:1}
+@keyframes surge{from{opacity:0}to{opacity:1}}
+body.present .cur .bar .fill{animation:cresce .9s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+@keyframes cresce{from{transform:scaleX(0)}to{transform:none}}
+/* visão geral */
+body.ov{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-content:flex-start;padding:28px 28px 90px;background:#0c1826;overflow:auto}
+body.ov .slide{zoom:.28;margin:0;cursor:pointer;border-radius:24px}
+body.ov .slide>*{pointer-events:none}
+body.ov .slide:hover,body.ov .slide.cur{outline:14px solid var(--teal)}
+/* dica e ajuda */
+.ui.tip{position:fixed;z-index:60;display:block;visibility:hidden;pointer-events:none;background:var(--navy);color:#dfe7ef;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 10px 28px -10px rgba(0,0,0,.5);max-width:320px}
+.tip.on{visibility:visible}
+.tip b{color:#fff}.tip table{width:auto;font-size:15px}.tip td{padding:1px 14px 1px 0;border:0}.tip td:not(:first-child){text-align:right;padding-right:0;padding-left:8px;font-variant-numeric:tabular-nums}
+.tip .u{color:#f0a35e}.tip .o{color:#5fd0c2}
+.ui.help{position:fixed;inset:0;z-index:70;background:rgba(12,24,38,.72);place-items:center}
+.help.on{display:grid}
+.help .card{width:580px;font-size:17px}.help h3{font-family:var(--serif);font-size:24px;color:var(--navy);margin-bottom:12px}
+.help td{padding:6px 12px 6px 0}.help kbd{font:600 14px var(--sans);background:#efede7;border:1px solid var(--line-2);border-radius:5px;padding:1px 7px}
+.help p{margin-top:12px}
+/* simulador do slide 5 */
+.lab{display:block;border-top:1px solid var(--line);padding-top:9px;font-size:15px;color:var(--muted)}
+.lab label{display:flex;align-items:center;gap:10px}
+.lab label span{min-width:88px;font-variant-numeric:tabular-nums}
+.lab input{flex:1;min-width:0;accent-color:var(--kc);cursor:pointer}
+.lab output{display:block;margin-top:4px;font-size:17px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+/* abas do slide 11 */
+.rtabs{position:absolute;right:72px;top:40px;display:flex;gap:4px;background:#ece9e1;border-radius:10px;padding:4px}
+.rtabs button{font:600 15px var(--sans);color:var(--muted);background:none;border:0;border-radius:7px;padding:5px 14px;cursor:pointer}
+.rtabs button[aria-pressed=true]{background:var(--teal);color:#fff}
+.serie{transition:opacity .18s}
+}
+@media screen and (prefers-reduced-motion:reduce){body.present .slide.cur,body.present .cur .bar .fill{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- 1 · Capa -->
+<section class="slide cover">
+  <div class="eyebrow">SME0212 / SME5720 · Otimização Não-Linear · ICMC-USP</div>
+  <h1>Otimização não-linear contínua no abastecimento de água</h1>
+  <p class="lead">Planejamento das bombas do SAAE São Carlos, adaptado de Soler et al. (2016)</p>
+  <div class="who">
+    <div><b>Caio Corrêa Chaves</b><span>15444406</span></div>
+    <div><b>Daniel Alves de Morais</b><span>16860858</span></div>
+    <div><b>Davi Nascimento Pereira</b><span>16906368</span></div>
+    <div><b>Gustavo Silva Lima</b><span>16907230</span></div>
+  </div>
+  <div class="motif"><svg viewBox="0 0 1280 250" width="1280" height="250" aria-hidden="true" preserveAspectRatio="none">
+<rect x="480.0" y="0" width="80.0" height="250" fill="#ffffff" opacity=".06"/>
+<rect x="1120.0" y="0" width="80.0" height="250" fill="#ffffff" opacity=".06"/>
+<path d="M0.0,160.7 L26.7,186.3 L53.3,208.9 L80.0,153.0 L106.7,103.0 L133.3,57.9 L160.0,28.2 L186.7,83.4 L213.3,133.5 L240.0,175.2 L266.7,138.1 L293.3,102.8 L320.0,73.5 L346.7,47.8 L373.3,28.2 L400.0,85.6 L426.7,137.4 L453.3,180.9 L480.0,147.5 L506.7,185.8 L533.3,213.7 L560.0,213.7 L586.7,169.5 L613.3,131.6 L640.0,97.4 L666.7,52.6 L693.3,28.2 L720.0,66.7 L746.7,101.8 L773.3,132.9 L800.0,162.2 L826.7,201.1 L853.3,159.2 L880.0,123.2 L906.7,93.3 L933.3,65.9 L960.0,40.6 L986.7,28.2 L1013.3,86.4 L1040.0,136.9 L1066.7,181.5 L1093.3,147.3 L1120.0,116.1 L1146.7,158.1 L1173.3,194.8 L1200.0,213.7 L1226.7,169.1 L1253.3,131.6 L1280.0,95.2" fill="none" stroke="#f0a35e" stroke-width="2" stroke-dasharray="7 6" opacity=".55"/>
+<path d="M0.0,160.7 L26.7,186.3 L53.3,206.7 L80.0,213.7 L106.7,213.7 L133.3,213.7 L160.0,211.5 L186.7,213.7 L213.3,213.7 L240.0,213.7 L266.7,213.7 L293.3,213.7 L320.0,213.7 L346.7,213.7 L373.3,213.7 L400.0,213.7 L426.7,204.0 L453.3,175.4 L480.0,142.6 L506.7,180.3 L533.3,203.7 L560.0,213.7 L586.7,213.7 L613.3,213.7 L640.0,213.7 L666.7,213.7 L693.3,213.7 L720.0,213.7 L746.7,213.7 L773.3,213.7 L800.0,213.7 L826.7,213.7 L853.3,213.7 L880.0,213.7 L906.7,213.7 L933.3,213.7 L960.0,213.7 L986.7,213.7 L1013.3,213.7 L1040.0,213.7 L1066.7,201.5 L1093.3,175.9 L1120.0,141.8 L1146.7,179.9 L1173.3,203.2 L1200.0,213.7 L1226.7,213.7 L1253.3,213.7 L1280.0,213.7 L1280,250 L0,250 Z" fill="#2bb3a3" opacity=".10"/>
+<path d="M0.0,160.7 L26.7,186.3 L53.3,206.7 L80.0,213.7 L106.7,213.7 L133.3,213.7 L160.0,211.5 L186.7,213.7 L213.3,213.7 L240.0,213.7 L266.7,213.7 L293.3,213.7 L320.0,213.7 L346.7,213.7 L373.3,213.7 L400.0,213.7 L426.7,204.0 L453.3,175.4 L480.0,142.6 L506.7,180.3 L533.3,203.7 L560.0,213.7 L586.7,213.7 L613.3,213.7 L640.0,213.7 L666.7,213.7 L693.3,213.7 L720.0,213.7 L746.7,213.7 L773.3,213.7 L800.0,213.7 L826.7,213.7 L853.3,213.7 L880.0,213.7 L906.7,213.7 L933.3,213.7 L960.0,213.7 L986.7,213.7 L1013.3,213.7 L1040.0,213.7 L1066.7,201.5 L1093.3,175.9 L1120.0,141.8 L1146.7,179.9 L1173.3,203.2 L1200.0,213.7 L1226.7,213.7 L1253.3,213.7 L1280.0,213.7" fill="none" stroke="#5fd0c2" stroke-width="3" opacity=".9"/>
+</svg></div>
+  <div class="legend"><span><i></i>volume otimizado</span><span><i class="d"></i>Método Usual</span><span>Reservatório 4, 48 h</span></div>
+</section>
+
+<!-- 2 · Introdução: o problema -->
+<section class="slide" data-sec="0">
+  <div class="eyebrow"><span class="num">01</span>Introdução</div>
+  <h2>O problema: quando ligar cada bomba?</h2>
+  <div class="body">
+    <div class="row" style="gap:44px;align-items:center">
+      <div class="col f14" style="gap:24px">
+        <p class="serif" style="font-size:30px;line-height:1.32;color:var(--navy);font-weight:500">“Quanto cada bomba deve operar em cada hora para que nenhum reservatório seque nem transborde, pagando o menor custo de energia?”</p>
+        <p class="muted small">O SAAE bombeia água de poços e da ETA até reservatórios nos bairros. Dali, ela chega às casas por gravidade.</p>
+        <div class="row" style="gap:16px">
+          <div class="callout f1"><div class="label" style="margin-bottom:4px">Incentivo</div>Encher os reservatórios <b>antes</b> da ponta, quando a energia é barata.</div>
+          <div class="callout warm f1"><div class="label" style="margin-bottom:4px;color:#a24d10">Contrapeso</div>Água estocada cedo demais <b>se perde</b> em vazamentos.</div>
+        </div>
+      </div>
+      <div class="card col f1" style="gap:22px;padding:28px 30px">
+        <div class="stat"><div class="v">2×</div><div class="l">tarifa de energia no horário de ponta, das 18h às 21h</div></div>
+        <div style="height:1px;background:var(--line)"></div>
+        <div class="stat"><div class="v">10%/h</div><div class="l">perda de volume nos reservatórios</div></div>
+        <div style="height:1px;background:var(--line)"></div>
+        <div class="stat"><div class="v">48 h</div><div class="l">4 reservatórios, 4 bombas de captação e 4 de transferência</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Introdução: a instância -->
+<section class="slide" data-sec="0">
+  <div class="eyebrow"><span class="num">01</span>Introdução</div>
+  <h2>A instância: 4ª classe do artigo, 48 horas</h2>
+  <div class="body">
+    <div class="row" style="gap:28px;align-items:stretch">
+      <div class="card col f1" style="gap:10px;padding:22px 26px">
+        <svg viewBox="0 0 560 236" width="100%" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Rede de 4 reservatórios com transferências 1→2, 3→2, 3→4 e 4→3">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16283b"/></marker><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00897b"/></marker></defs>
+<line x1="70" x2="70" y1="170" y2="98" stroke="#00897b" stroke-width="1.75" stroke-dasharray="4 4" marker-end="url(#ahm)"/>
+<rect x="22.0" y="34" width="96" height="60" rx="10" fill="#ffffff" stroke="#16283b" stroke-width="1.5"/>
+<rect x="23.0" y="67.0" width="94" height="26.0" rx="0" fill="#d6ece8"/>
+<rect x="22.0" y="34" width="96" height="60" rx="10" fill="none" stroke="#16283b" stroke-width="1.5"/>
+<text x="70" y="66.0" font-size="19" font-weight="600" fill="#16283b" text-anchor="middle">R1</text>
+<rect x="34" y="174" width="72" height="30" rx="15" fill="#ece5d3"/>
+<text x="70" y="194" font-size="14" fill="#16283b" text-anchor="middle">poço</text>
+<line x1="210" x2="210" y1="170" y2="98" stroke="#00897b" stroke-width="1.75" stroke-dasharray="4 4" marker-end="url(#ahm)"/>
+<rect x="162.0" y="34" width="96" height="60" rx="10" fill="#ffffff" stroke="#16283b" stroke-width="1.5"/>
+<rect x="163.0" y="67.0" width="94" height="26.0" rx="0" fill="#d6ece8"/>
+<rect x="162.0" y="34" width="96" height="60" rx="10" fill="none" stroke="#16283b" stroke-width="1.5"/>
+<text x="210" y="66.0" font-size="19" font-weight="600" fill="#16283b" text-anchor="middle">R2</text>
+<rect x="174" y="174" width="72" height="30" rx="15" fill="#ece5d3"/>
+<text x="210" y="194" font-size="14" fill="#16283b" text-anchor="middle">poço</text>
+<line x1="350" x2="350" y1="170" y2="98" stroke="#00897b" stroke-width="1.75" stroke-dasharray="4 4" marker-end="url(#ahm)"/>
+<rect x="302.0" y="34" width="96" height="60" rx="10" fill="#ffffff" stroke="#16283b" stroke-width="1.5"/>
+<rect x="303.0" y="67.0" width="94" height="26.0" rx="0" fill="#d6ece8"/>
+<rect x="302.0" y="34" width="96" height="60" rx="10" fill="none" stroke="#16283b" stroke-width="1.5"/>
+<text x="350" y="66.0" font-size="19" font-weight="600" fill="#16283b" text-anchor="middle">R3</text>
+<rect x="314" y="174" width="72" height="30" rx="15" fill="#ece5d3"/>
+<text x="350" y="194" font-size="14" fill="#16283b" text-anchor="middle">poço</text>
+<line x1="490" x2="490" y1="170" y2="98" stroke="#00897b" stroke-width="1.75" stroke-dasharray="4 4" marker-end="url(#ahm)"/>
+<rect x="442.0" y="34" width="96" height="60" rx="10" fill="#ffffff" stroke="#16283b" stroke-width="1.5"/>
+<rect x="443.0" y="67.0" width="94" height="26.0" rx="0" fill="#d6ece8"/>
+<rect x="442.0" y="34" width="96" height="60" rx="10" fill="none" stroke="#16283b" stroke-width="1.5"/>
+<text x="490" y="66.0" font-size="19" font-weight="600" fill="#16283b" text-anchor="middle">R4</text>
+<rect x="454" y="174" width="72" height="30" rx="15" fill="#ece5d3"/>
+<text x="490" y="194" font-size="14" fill="#16283b" text-anchor="middle">ETA</text>
+<line x1="120.0" x2="159.0" y1="64.0" y2="64.0" stroke="#16283b" stroke-width="2.25" marker-end="url(#ah)"/>
+<line x1="300.0" x2="261.0" y1="64.0" y2="64.0" stroke="#16283b" stroke-width="2.25" marker-end="url(#ah)"/>
+<line x1="400.0" x2="439.0" y1="53.0" y2="53.0" stroke="#16283b" stroke-width="2.25" marker-end="url(#ah)"/>
+<line x1="440.0" x2="401.0" y1="75.0" y2="75.0" stroke="#16283b" stroke-width="2.25" marker-end="url(#ah)"/>
+<text x="280.0" y="22" font-size="13" font-weight="500" fill="#5b6672" text-anchor="middle">transferências entre reservatórios</text>
+<text x="140.0" y="140" font-size="13" font-weight="500" fill="#00897b" text-anchor="middle">captação</text>
+</svg>
+        <table style="font-size:17px">
+          <tr><th>Transferência</th><th class="n">Vazão (m³/h)</th><th class="n">Custo <span class="nc">γ</span></th></tr>
+          <tr><td>1 → 2</td><td class="n">70</td><td class="n">3</td></tr>
+          <tr><td>3 → 2</td><td class="n">40</td><td class="n">15</td></tr>
+          <tr><td>3 → 4</td><td class="n">80</td><td class="n">3</td></tr>
+          <tr><td>4 → 3</td><td class="n">80</td><td class="n">30</td></tr>
+        </table>
+      </div>
+      <div class="col f1" style="gap:20px">
+        <div class="card" style="padding:18px 24px">
+          <table style="font-size:17px">
+            <tr><th>R</th><th class="n">h mín</th><th class="n">h máx</th><th class="n">I₀</th><th class="n">v (m³/h)</th><th class="n">Fora / ponta</th></tr>
+            <tr><td><b>1</b></td><td class="n">60</td><td class="n">200</td><td class="n">100</td><td class="n">70</td><td class="n">100 / 200</td></tr>
+            <tr><td><b>2</b></td><td class="n">225</td><td class="n">750</td><td class="n">375</td><td class="n">120</td><td class="n">100 / 200</td></tr>
+            <tr><td><b>3</b></td><td class="n">32</td><td class="n">106</td><td class="n">53</td><td class="n">107</td><td class="n">130 / 260</td></tr>
+            <tr><td><b>4</b></td><td class="n">780</td><td class="n">2.600</td><td class="n">1.300</td><td class="n">750</td><td class="n">800 / 1.600</td></tr>
+          </table>
+          <p class="xs muted" style="margin-top:8px">Volumes em m³; custo por hora de bomba ligada. Tabelas 2 e 3 de Soler et al. (2016).</p>
+        </div>
+        <ul class="clean" style="font-size:18px">
+          <li><b>Ponta:</b> horas 19–21 e 43–45 (18h às 21h nos dois dias).</li>
+          <li><b>Demanda:</b> o artigo não publica os valores, então criamos uma sintética: perfil por faixa do dia (25 / 55 / 60 / 50%) × 0,65·v, com ruído de ±8% (semente 42).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Modelo do artigo -->
+<section class="slide s4" data-sec="1">
+  <div class="eyebrow"><span class="num">02</span>Modelo do artigo</div>
+  <h2>O modelo original é linear inteiro-misto</h2>
+  <div class="types"><span class="kd"><i></i>dado (custo)</span><span class="kx"><i></i>decisão contínua</span><span class="kb"><i></i>decisão binária</span></div>
+  <div class="body" style="padding-top:8px">
+    <div class="card eqcard">
+      <div class="eqd">
+        <span class="m">$\min$</span>
+        <span class="grp" data-label="captação · 4 bombas × 48 horas">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{j=1}^{4}\Big($</span>
+          <span class="tag">A</span>
+          <span class="pair"><span class="sym kd" data-l="custo/h">$c_{jt}$</span><span class="sym kx" data-l="quanto">$x_{jt}$</span></span>
+          <span class="m">$+$</span>
+          <span class="tag">B</span>
+          <span class="pair"><span class="sym kd" data-l="partida">$sc_{jt}$</span><span class="sym kb" data-l="ligou?">$\alpha_{jt}$</span></span>
+          <span class="m">$\Big)$</span>
+        </span>
+        <span class="m">$+$</span>
+        <span class="grp" data-label="transferência · 4 ligações">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{e=1}^{4}$</span>
+          <span class="tag">C</span>
+          <span class="pair"><span class="sym kd" data-l="custo/h">$\gamma_{e}$</span><span class="sym kx" data-l="quanto">$z_{et}$</span></span>
+        </span>
+      </div>
+    </div>
+    <div class="defs">
+      <div class="card">
+        <div class="hd"><span class="tag">A</span>Manter a bomba ligada</div>
+        <div class="def kd"><div class="s">$c_{jt}$</div><div>custo da bomba <i>j</i> ligada por 1 hora<em>100 a 800; dobra na ponta</em></div></div>
+        <div class="def kx"><div class="s">$x_{jt}$</div><div>fração da hora <i>t</i> em que a bomba <i>j</i> fica ligada<em>entre 0 e 1 · 0,5 = 30 min</em></div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><span class="tag">B</span>Acionar a bomba</div>
+        <div class="def kd"><div class="s">$sc_{jt}$</div><div>custo fixo de cada acionamento da bomba <i>j</i><em>1 em todas as bombas e horas</em></div></div>
+        <div class="def kb"><div class="s">$\alpha_{jt}$</div><div>a bomba <i>j</i> foi acionada na hora <i>t</i>?<em>0 ou 1 · não paga se já vinha ligada a hora anterior inteira</em></div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><span class="tag">C</span>Transferir entre reservatórios</div>
+        <div class="def kd"><div class="s">$\gamma_{e}$</div><div>custo da ligação <i>e</i> ativa por 1 hora<em>3 (gravidade) a 30 (bombeada)</em></div></div>
+        <div class="def kx"><div class="s">$z_{et}$</div><div>fração da hora <i>t</i> em que a ligação <i>e</i> transfere água<em>entre 0 e 1 · sem custo de partida</em></div></div>
+      </div>
+    </div>
+    <div class="strip">
+      <div class="cell"><div class="label gray">Balanço de água</div>$I_{jt}=(1-\theta)I_{j,t-1}+v_jx_{jt}+\text{entra}-\text{sai}-d_{jt}$</div>
+      <div class="cell"><div class="label gray">Volume</div>$h^{\min}_j\le I_{jt}\le h^{\max}_j$</div>
+      <div class="cell"><div class="label gray">Acionamento · <span class="nc">y</span> = há captação?</div>$x_{jt}\le y_{jt},\;\; \alpha_{jt}\ge y_{jt}-x_{j,t-1}$</div>
+      <div class="cell end"><div><b>y e α são binárias</b> e só servem para cobrar <b>B</b>. O artigo usa CPLEX e heurística: fora do nosso escopo contínuo.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Modelo adaptado: a função de custo, termo a termo -->
+<section class="slide" data-sec="2">
+  <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
+  <h2>A nova função de custo, termo a termo</h2>
+  <div class="body" style="padding-top:8px">
+    <div class="card eqcard">
+      <div class="eqd">
+        <span class="m">$f(x,z) \;=$</span>
+        <span class="grp" data-label="captação · 4 bombas">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{j=1}^{4}\Big[$</span>
+          <span class="term k1" data-n="1">$c_{jt}\,x_{jt}$</span>
+          <span class="m">$+$</span>
+          <span class="term k2" data-n="2">$\beta\,c_{jt}\,x_{jt}^{2}$</span>
+          <span class="m">$+$</span>
+          <span class="term k3" data-n="3">$\rho\,(x_{jt}-x_{j,t-1})^{2}$</span>
+          <span class="m">$\Big]$</span>
+        </span>
+        <span class="m">$+$</span>
+        <span class="grp" data-label="transferência · 4 ligações">
+          <span class="m">$\displaystyle\sum_{t=1}^{48}\sum_{e=1}^{4}\Big[$</span>
+          <span class="term k1" data-n="1">$\gamma_{e}\,z_{et}$</span>
+          <span class="m">$+$</span>
+          <span class="term k2" data-n="2">$\beta\,\gamma_{e}\,z_{et}^{2}$</span>
+          <span class="m">$\Big]$</span>
+        </span>
+      </div>
+    </div>
+    <div class="row legend3">
+      <div class="card k1">
+        <div class="hd"><span class="badge">1</span><span>Energia das bombas</span></div>
+        <div class="map"><span>Artigo: $c\,x$, $\gamma\,z$</span><span class="to">→</span><span><b>mantido</b></span></div>
+        <p>Tarifa × fração de operação. A tarifa $c$ dobra na ponta.</p>
+      </div>
+      <div class="card k2">
+        <div class="hd"><span class="badge">2</span><span>Perda de carga · <span class="nc">β</span> = 0,35</span></div>
+        <div class="map"><span>Artigo: não existe</span><span class="to">→</span><span><b>novo</b></span></div>
+        <p>Com $x$ como fração da <b>vazão</b> (inversor de frequência), vazão alta custa mais que proporcionalmente.</p>
+      </div>
+      <div class="card k3">
+        <div class="hd"><span class="badge">3</span><span>Variação de rotação · <span class="nc">ρ</span> = 15</span></div>
+        <div class="map"><span>Artigo: $sc\cdot\alpha$</span><span class="to">→</span><span><b>substituído</b></span></div>
+        <p>Penaliza mudanças bruscas entre horas vizinhas. <b>É aqui que as binárias $y$ e $\alpha$ somem.</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Modelo adaptado: volumes afins -->
+<section class="slide s6" data-sec="2">
+  <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
+  <h2>Os volumes viram uma função afim das bombas</h2>
+  <div class="body" style="padding-top:8px">
+    <div class="top">
+      <div class="card dark">$I = b + M\,u$</div>
+      <div class="card eqcard">
+        <div class="eqd">
+          <span class="m">$I_{jt} \;=$</span>
+          <span class="grp kd" data-label="b · não depende das bombas"><span class="m">$\displaystyle(1-\theta)^{t} I_{j0} - \sum_{s=1}^{t}(1-\theta)^{t-s} d_{js}$</span></span>
+          <span class="m">$+$</span>
+          <span class="grp kx" data-label="M u · linear em x e z"><span class="m">$\displaystyle\sum_{s=1}^{t}(1-\theta)^{t-s}\Big(v_j x_{js} + \sum_{e:\,i\to j} w_e z_{es} - \sum_{e:\,j\to i} w_e z_{es}\Big)$</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="parts">
+      <div class="card kx">
+        <div class="hd">$u$ <small>384 decisões</small></div>
+        <p>Todas as bombas empilhadas, hora a hora: 192 valores de $x$ e depois 192 de $z$.</p>
+        <svg viewBox="0 0 290 74" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Vetor u: quatro blocos x e quatro blocos z, 48 horas cada"><rect x="1" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="19" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">1</tspan></text><rect x="37" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="55" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">2</tspan></text><rect x="73" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="91" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">3</tspan></text><rect x="109" y="22" width="36" height="28" fill="#e3f1ee" stroke="#cfcabd"/><text x="127" y="41" font-size="15" font-weight="600" fill="#0a6a60" text-anchor="middle">x<tspan font-size="11" dy="3">4</tspan></text><rect x="145" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="163" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">1</tspan></text><rect x="181" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="199" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">2</tspan></text><rect x="217" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="235" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">3</tspan></text><rect x="253" y="22" width="36" height="28" fill="#efede7" stroke="#cfcabd"/><text x="271" y="41" font-size="15" font-weight="600" fill="#16283b" text-anchor="middle">z<tspan font-size="11" dy="3">4</tspan></text><text x="73" y="14" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">captação</text><text x="217" y="14" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">transferência</text><text x="145" y="68" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">cada bloco: 48 horas</text></svg>
+        <div class="ex">Ex.: posição 50 = $x_{2,2}$</div>
+      </div>
+      <div class="card kd">
+        <div class="hd">$b$ <small>192 volumes</small></div>
+        <p>O volume de cada reservatório com <b>todas as bombas desligadas</b>:</p>
+        <p>volume inicial que resta após $t$ horas de perda, <b>menos</b> as demandas até $t$, também reduzidas pela perda.</p>
+        <div class="ex">Ex.: $b_{1,1} = 0{,}9\cdot 100 - d_{1,1}$</div>
+      </div>
+      <div class="card kx">
+        <div class="hd">$M$ <small>192 × 384 · linha = volume, coluna = decisão</small></div>
+        <svg viewBox="0 0 372 140" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Estrutura de blocos da matriz M: diagonal na parte x; origem e destino de cada ligação na parte z"><text x="116" y="12" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">captação x</text><text x="286" y="12" font-size="12" font-weight="500" fill="#5b6672" text-anchor="middle">transferência z</text><text x="26" y="53" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">1</tspan></text><text x="26" y="78" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">2</tspan></text><text x="26" y="103" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">3</tspan></text><text x="26" y="128" font-size="14" font-weight="600" fill="#16283b" text-anchor="end">I<tspan font-size="10" dy="3">4</tspan></text><text x="54.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">1</tspan></text><rect x="34" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="36,38 36,59 73,59" fill="#00897b"/><rect x="34" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="34" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="34" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="95.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">2</tspan></text><rect x="75" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="75" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="77,63 77,84 114,84" fill="#00897b"/><rect x="75" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="75" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="136.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">3</tspan></text><rect x="116" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="116" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="116" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="118,88 118,109 155,109" fill="#00897b"/><rect x="116" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="177.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">x<tspan font-size="9" dy="2">4</tspan></text><rect x="157" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="157" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="157" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="157" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="159,113 159,134 196,134" fill="#00897b"/><text x="224.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">1→2</text><rect x="204" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="206,38 206,59 243,59" fill="#d0661a"/><rect x="204" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="206,63 206,84 243,84" fill="#00897b"/><rect x="204" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="204" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="265.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">3→2</text><rect x="245" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="245" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="247,63 247,84 284,84" fill="#00897b"/><rect x="245" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="247,88 247,109 284,109" fill="#d0661a"/><rect x="245" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><text x="306.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">3→4</text><rect x="286" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="286" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="286" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="288,88 288,109 325,109" fill="#d0661a"/><rect x="286" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="288,113 288,134 325,134" fill="#00897b"/><text x="347.5" y="29" font-size="12" font-weight="500" fill="#16283b" text-anchor="middle">4→3</text><rect x="327" y="36" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="327" y="61" width="41" height="25" fill="#fff" stroke="#e2ded4"/><rect x="327" y="86" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="329,88 329,109 366,109" fill="#00897b"/><rect x="327" y="111" width="41" height="25" fill="#fff" stroke="#e2ded4"/><polygon points="329,113 329,134 366,134" fill="#d0661a"/></svg>
+        <div class="ent"><span><i style="background:var(--teal)"></i>entra: $+v_j$, $+w_e$</span><span><i style="background:var(--orange)"></i>sai: $-w_e$</span><span>tudo $\times\,(1-\theta)^{t-s}$, se $s\le t$</span></div>
+        <div class="ex">Ex.: $x_{1,1}$ em $I_{1,3}$: $70\cdot 0{,}9^{2} = 56{,}7$ m³</div>
+      </div>
+    </div>
+    <div class="gain"><span><b>576 → 384</b>variáveis</span><span><b>192 → 0</b>igualdades de balanço</span><span>Todo ponto visitado é fisicamente coerente.</span></div>
+  </div>
+</section>
+
+<!-- 7 · Modelo adaptado: convexidade -->
+<section class="slide" data-sec="2">
+  <div class="eyebrow"><span class="num">03</span>Modelo adaptado</div>
+  <h2>O problema final é estritamente convexo</h2>
+  <div class="body">
+    <div class="card dark" style="font-size:27px;text-align:center;padding:26px;color:#fff">$\displaystyle\min_{u}\; f(u) \quad \text{s.a.}\quad h^{\min} \le b + M\,u \le h^{\max}, \qquad u \in [0,1]^{384}$</div>
+    <div class="row" style="margin-top:24px;align-items:stretch">
+      <div class="card f1"><div class="label">Custo</div><div class="big" style="font-size:26px;margin-bottom:10px">$H_1 = \mathrm{diag}(2\beta c) \succ 0$</div><p class="small muted">Diagonal com entradas positivas.</p></div>
+      <div class="serif" style="align-self:center;font-size:40px;color:var(--muted)">+</div>
+      <div class="card f1"><div class="label">Variação de rotação</div><div class="big" style="font-size:26px;margin-bottom:10px">$H_2 = 2\rho\,D^{\top}D \succeq 0$</div><p class="small muted">$v^{\top}H_2 v = 2\rho\,\lVert Dv\rVert^2 \ge 0$</p></div>
+      <div class="serif" style="align-self:center;font-size:40px;color:var(--muted)">=</div>
+      <div class="card hl f1"><div class="label">Soma</div><div class="big" style="font-size:26px;margin-bottom:10px">$H = H_1 + H_2 \succ 0$</div><p class="small muted">Mínimo global único. Restrições lineares: KKT é necessário e suficiente.</p></div>
+    </div>
+    <p class="callout" style="margin-top:24px">Consequência prática: dois métodos diferentes têm de chegar ao mesmo ponto, o que serve de verificação cruzada.</p>
+  </div>
+</section>
+
+<!-- 8 · Métodos: SLSQP -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Método 1</span></div>
+  <h2>SLSQP: Programação Quadrática Sequencial</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="row" style="align-items:stretch;gap:24px">
+      <div class="card f1 col" style="gap:10px;border-top:4px solid var(--navy);padding:20px 28px">
+        <div><div class="label gray" style="margin-bottom:2px">O que é e por que escolhemos</div><div class="big" style="font-size:24px">Referência de alta precisão</div></div>
+        <p style="font-size:17px">Algoritmo da família <b>SQP</b> (Kraft, 1988), disponível em <code>scipy.optimize.minimize</code>, projetado para problemas suaves com restrições gerais de igualdade, desigualdade e caixa.</p>
+        <ul class="clean" style="font-size:16px;gap:8px">
+          <li><b>Aplicabilidade:</b> ideal para problemas contínuos diferenciáveis de pequeno e médio porte (aqui, 384 variáveis).</li>
+          <li><b>Uso atual:</b> padrão em engenharia de processos, controle ótimo e operação de sistemas energéticos.</li>
+          <li><b>Papel no trabalho:</b> referência externa com viabilidade quase exata para validar nossa implementação própria.</li>
+        </ul>
+      </div>
+      <div class="card f1 col" style="gap:10px;border-top:4px solid var(--teal);padding:20px 28px">
+        <div><div class="label" style="margin-bottom:2px">Por que funciona tão bem no SAAE</div><div class="big" style="font-size:24px">Linearização exata das restrições</div></div>
+        <p style="font-size:17px">Em problemas gerais, o SLSQP aproxima restrições curvas por planos tangentes. No nosso modelo, os volumes já são afins:</p>
+        <div class="callout" style="font-size:16px"><div style="font-size:19px;margin-bottom:4px">$I(u^k + d) = I(u^k) + M_{bal}\, d$</div>Como a jacobiana $M_{bal}$ é constante, a linearização das 384 restrições de volume é <b>100% exata</b> em toda iteração.</div>
+        <p style="font-size:16px">Além disso, como as restrições têm segunda derivada nula, a matriz BFGS $B_k$ aprende diretamente a curvatura constante do custo.</p>
+      </div>
+    </div>
+    <div class="card dark" style="margin-top:18px;display:flex;gap:28px;align-items:center;padding:16px 28px">
+      <p style="font-size:16px;flex:1"><b style="color:#7fd6cb">Teorema de convergência (Nocedal &amp; Wright, 2006):</b> sob qualificação linear das restrições ativas (LICQ) e condição suficiente de 2ª ordem, o SLSQP tem <b style="color:#7fd6cb">convergência local superlinear</b> para um ponto KKT. Como nosso problema é estritamente convexo, todo ponto KKT é o <b style="color:#7fd6cb">único mínimo global</b>.</p>
+      <div style="text-align:center;flex:none"><div class="serif" style="font-size:28px;color:#fff;line-height:1.1">~10⁻¹¹ m³</div><div class="xs" style="color:#9fb0c2">violação máxima</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Métodos: passo a passo do SLSQP -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Passo a passo do SLSQP</span></div>
+  <h2>SLSQP: como funciona cada iteração k</h2>
+  <div class="body steps" style="padding-top:18px">
+    <div class="step"><span class="c">1</span><p><b>Avaliar o ponto atual $u^k$:</b> calcula o custo escalado $f(u^k)$, o gradiente analítico $\nabla f(u^k)$ (validado via <code>check_grad</code>) e as 384 desigualdades de volume $c(u^k) \ge 0$ com jacobiana constante $\pm M_{bal,scaled}$.</p></div>
+    <div class="step"><span class="c t">2</span><p><b>Montar o subproblema quadrático (QP):</b> minimiza $\nabla f(u^k)^{\top} d + \tfrac12\, d^{\top} B_k d$ sujeito a $c(u^k) + \nabla c(u^k)\, d \ge 0$ e $0 \le u^k + d \le 1$, usando a aproximação quase-Newton BFGS $B_k \succ 0$ da Hessiana.</p></div>
+    <div class="step"><span class="c t">3</span><p><b>Converter em Mínimos Quadrados ($B_k = L_k D_k L_k^{\top}$):</b> muda de coordenadas ($y = D_k^{1/2} L_k^{\top} d$) para minimizar a distância euclidiana $\lVert y + r_k \rVert_2^2$ até o passo de Newton irrestrito ($-r_k$), obtendo a direção $d^k$ e os multiplicadores $\lambda^k$ das restrições ativas.</p></div>
+    <div class="step"><span class="c o">4</span><p><b>Busca linear com função de mérito L₁:</b> escolhe o passo $\alpha_k \in (0, 1]$ reduzindo $\varphi_1(u;\sigma) = f(u) + \sigma \sum \max(0, -c_i(u))$, equilibrando redução de custo e viabilidade, e atualiza $u^{k+1} = u^k + \alpha_k d^k$.</p></div>
+    <div class="step"><span class="c">5</span><p><b>Atualizar BFGS e testar parada (KKT):</b> atualiza os fatores $L_k, D_k$ com o passo $s_k$ e a variação do gradiente $q_k$ (com amortecimento de Powell para manter $B_{k+1} \succ 0$); encerra quando atinge <code>ftol = 10⁻⁸</code> (21 a 46 iterações).</p></div>
+  </div>
+</section>
+
+<!-- 10 · Métodos: Lagrangeano Aumentado -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Método 2</span></div>
+  <h2>Lagrangeano Aumentado: restrições no objetivo</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="card" style="text-align:center;padding:14px 24px 12px">
+      <div style="font-size:19px">$$\begin{aligned}\mathcal{L}_{\mu_k}(u,\lambda_1^k,\lambda_2^k) = \frac{f(u)}{f_{scale}} + \frac{1}{2\mu_k}\sum_{i=1}^{192}\Big[&\max\!\big(0,\ \lambda_{1,i}^k + \mu_k\, g_{1,i}(u)\big)^2 - (\lambda_{1,i}^k)^2 \\ +\ &\max\!\big(0,\ \lambda_{2,i}^k + \mu_k\, g_{2,i}(u)\big)^2 - (\lambda_{2,i}^k)^2\Big]\end{aligned}$$</div>
+      <p class="xs muted">Formulação suave de Rockafellar–Wets para $g_1(u) = (h_{\min} - I(u))/h_{\max} \le 0$ e $g_2(u) = (I(u) - h_{\max})/h_{\max} \le 0$, sujeita apenas à caixa $u \in [0,1]^{384}$.</p>
+    </div>
+    <div class="row" style="margin-top:18px;gap:20px;align-items:stretch">
+      <div class="card f1 col" style="gap:8px;border-top:4px solid var(--teal);padding:18px 24px">
+        <div class="label" style="margin:0">Por que escolhemos</div><div class="big" style="font-size:23px">Método visto em aula</div>
+        <p style="font-size:16.5px">Implementado diretamente pelo grupo como contraponto algorítmico ao SLSQP. Embute as 384 desigualdades de volume no objetivo usando multiplicadores $\lambda_1, \lambda_2 \ge 0$ e penalidade $\mu_k &gt; 0$.</p>
+      </div>
+      <div class="card f1 col" style="gap:8px;border-top:4px solid var(--navy);padding:18px 24px">
+        <div class="label gray" style="margin:0;color:var(--navy)">Subproblema interno</div><div class="big" style="font-size:23px">L-BFGS-B em O(N)</div>
+        <p style="font-size:16.5px">Como sobra apenas a caixa $[0,1]^{384}$, resolvemos cada subproblema via <b>L-BFGS-B</b> (Byrd et al., 1995): memória limitada, ponto de Cauchy generalizado para fronteiras ativas e custo linear por iteração.</p>
+      </div>
+      <div class="card f1 col" style="gap:8px;border-top:4px solid var(--orange);padding:18px 24px">
+        <div class="label" style="margin:0;color:#a24d10">Vantagem teórica</div><div class="big" style="font-size:23px">Sem precisar $\mu_k \to \infty$</div>
+        <p style="font-size:16.5px">Diferente da penalidade quadrática pura, os multiplicadores $\lambda^k$ garantem <b>convergência global</b> para pontos KKT sem explodir $\mu_k$, evitando mau condicionamento numérico nos subproblemas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · Métodos: passo a passo do Lagrangeano Aumentado -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Passo a passo do Lagrangeano Aumentado</span></div>
+  <h2>Lagrangeano Aumentado: passo a passo externo</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="row" style="gap:24px;align-items:stretch">
+      <div class="steps f14" style="justify-content:center">
+        <div class="step"><span class="c">1</span><p><b>Inicializar parâmetros:</b> ponto inicial $u^0 = 0{,}35$, multiplicadores zerados $\lambda_1^0 = \lambda_2^0 = 0$ e penalidade inicial $\mu_0 = 20$ (distinta do peso $\rho = 15$ da suavização).</p></div>
+        <div class="step"><span class="c t">2</span><p><b>Minimizar na caixa via L-BFGS-B:</b> resolve $\min \mathcal{L}_{\mu_k}(u, \lambda^k)$ em $[0,1]^{384}$ partindo da solução anterior (<i>warm start</i>) com gradiente exato $\nabla f/f_{scale} + M_{scaled}^{\top}(s_2 - s_1)$.</p></div>
+        <div class="step"><span class="c t">3</span><p><b>Atualizar multiplicadores:</b> projeta no ortante não negativo $\lambda_m^{k+1} = \max(0, \lambda_m^k + \mu_k\, g_m(u^{k+1}))$ e calcula a maior violação física de volume (em m³).</p></div>
+        <div class="step"><span class="c o">4</span><p><b>Critério de parada e regra condicional:</b> encerra se violação &lt; 10⁻⁴ m³ e <code>res_sub.success</code>. Caso contrário, só triplica $\mu_k$ se a violação não caiu ao menos <b>50%</b>.</p></div>
+      </div>
+      <div class="card f1 col" style="gap:10px;border-top:4px solid var(--teal);padding:18px 24px">
+        <div><div class="label" style="margin-bottom:2px">Evolução na instância base (θ = 10%)</div><div class="big" style="font-size:23px">Queda rápida da violação</div></div>
+        <table style="font-size:16px">
+          <tr><th>Iter. k</th><th class="n">Custo f</th><th class="n">Violação (m³)</th></tr>
+          <tr><td>1</td><td class="n">25.980,75</td><td class="n">375,00</td></tr>
+          <tr><td>2</td><td class="n">27.379,43</td><td class="n">44,50</td></tr>
+          <tr><td>3</td><td class="n">27.520,09</td><td class="n">2,81</td></tr>
+          <tr style="background:var(--teal-soft)"><td><b>5</b></td><td class="n"><b>27.529,20</b></td><td class="n"><b>0,0037</b></td></tr>
+          <tr><td>Final</td><td class="n">27.529,21</td><td class="n">&lt; 10⁻⁴</td></tr>
+        </table>
+        <p class="callout" style="font-size:15px;margin-top:auto"><b>Condicionamento preservado:</b> com a regra condicional, $\mu_k$ só cresce quando necessário; a violação final (&lt; 100 mL) é desprezível em tanques de até 2,6 milhões de litros.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · Métodos: comparação direta -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Comparação direta</span></div>
+  <h2 style="font-size:34px">SLSQP vs. Lagrangeano Aumentado: precisão vs. velocidade</h2>
+  <div class="body">
+    <div class="card" style="padding:16px 26px">
+      <table style="font-size:17px">
+        <tr><th>Instância (I₄₈ ≥ I₀)</th><th>Método</th><th class="n">Ótimo f*</th><th class="n">Iterações</th><th class="n">Violação máx. (m³)</th><th class="n">Tempo (s)</th></tr>
+        <tr><td><b>θ = 0%</b> (sem perda)</td><td>SLSQP · SciPy</td><td class="n">18.938,62</td><td class="n">22</td><td class="n">1,7 × 10⁻¹⁰</td><td class="n">4,00 s</td></tr>
+        <tr class="la"><td><b>θ = 0%</b> (sem perda)</td><td>Lagrangeano Aumentado</td><td class="n">18.938,62</td><td class="n">8–11 (ext.)</td><td class="n">4,9 × 10⁻⁵</td><td class="n">0,17 s</td></tr>
+        <tr><td><b>θ = 10%</b> (base)</td><td>SLSQP · SciPy</td><td class="n">28.685,55</td><td class="n">26</td><td class="n">1,2 × 10⁻⁹</td><td class="n">5,38 s</td></tr>
+        <tr class="la"><td><b>θ = 10%</b> (base)</td><td>Lagrangeano Aumentado</td><td class="n">28.685,55</td><td class="n">25–27 (ext.)</td><td class="n">7,7 × 10⁻⁵</td><td class="n">0,31 s</td></tr>
+        <tr><td><b>θ = 20%</b> (perda alta)</td><td>SLSQP · SciPy</td><td class="n">37.586,98</td><td class="n">46</td><td class="n">1,4 × 10⁻¹¹</td><td class="n">10,10 s</td></tr>
+        <tr class="la"><td><b>θ = 20%</b> (perda alta)</td><td>Lagrangeano Aumentado</td><td class="n">37.586,98</td><td class="n">25–27 (ext.)</td><td class="n">5,3 × 10⁻⁵</td><td class="n">0,33 s</td></tr>
+      </table>
+    </div>
+    <div class="row" style="margin-top:20px;gap:24px;align-items:stretch">
+      <p class="callout f1" style="font-size:17px"><b>Lagrangeano Aumentado (L-BFGS-B):</b> 10× a 30× mais rápido e altamente escalável ($O(N)$ por passo) porque resolve apenas problemas em caixa; tolerância física de &lt; 10⁻⁴ m³.</p>
+      <p class="callout warm f1" style="font-size:17px"><b>SLSQP (SciPy):</b> viabilidade na precisão de máquina (10⁻¹¹ a 10⁻⁹ m³), mas o tempo cresce conforme mais restrições ficam ativas no QP denso (até 10,1 s em θ = 20%).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · Resultados: mesmo custo -->
+<section class="slide" data-sec="4">
+  <div class="eyebrow"><span class="num">05</span>Resultados</div>
+  <h2>Os dois otimizadores chegam ao mesmo custo</h2>
+  <div class="body">
+    <div class="row" style="gap:28px;align-items:stretch">
+      <div class="card f14" style="padding:30px 34px">
+        <div class="bars">
+          <div class="bar"><div class="top"><span class="name">Método Usual <small>regra prática do SAAE, avaliada na mesma f</small></span><span class="val">41.111,80</span></div><div class="track"><div class="fill" style="width:100%;background:var(--orange)"></div></div></div>
+          <div class="bar"><div class="top"><span class="name">SLSQP <small>21 iterações</small></span><span class="val">27.529,21</span></div><div class="track"><div class="fill" style="width:66.96%;background:var(--teal)"></div></div></div>
+          <div class="bar"><div class="top"><span class="name">Lagrangeano Aumentado <small>26 iterações externas</small></span><span class="val">27.529,21</span></div><div class="track"><div class="fill" style="width:66.96%;background:var(--teal)"></div></div></div>
+        </div>
+        <p class="xs muted" style="margin-top:22px">Violação máxima: SLSQP ~10⁻⁹ m³, LA ~10⁻⁵ m³. Ambos resolvem em poucos segundos.</p>
+      </div>
+      <div class="card dark f1 col" style="justify-content:center;padding:30px 32px;gap:14px">
+        <div class="label" style="color:#7fd6cb;margin:0">Economia em f</div>
+        <div class="serif" style="font-size:80px;line-height:1;color:#fff;font-weight:600">−33,04%</div>
+        <p style="font-size:18px;color:#c3cfdb">contra o Método Usual. SLSQP e Lagrangeano Aumentado concordam até 6 casas decimais, como a convexidade estrita prevê.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · Resultados: como o sistema opera -->
+<section class="slide" data-sec="4">
+  <div class="eyebrow"><span class="num">05</span>Resultados<span class="sub">· Reservatório 4, o de maior custo</span></div>
+  <h2>O otimizado fica no mínimo e enche antes da ponta</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="row" style="gap:24px;align-items:center">
+      <div class="card" style="flex:none;padding:16px 18px 10px"><svg viewBox="0 0 740 448" width="740" height="448" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Volume e operação da bomba do reservatório 4 em 48 horas, Método Usual contra Otimizado">
+<rect x="274.2" y="30" width="35.4" height="214" fill="#ece5d3"/>
+<rect x="274.2" y="306" width="35.4" height="90" fill="#ece5d3"/>
+<text x="291.9" y="21" font-size="13" font-weight="500" fill="#5b6672" text-anchor="middle">ponta</text>
+<rect x="557.2" y="30" width="35.4" height="214" fill="#ece5d3"/>
+<rect x="557.2" y="306" width="35.4" height="90" fill="#ece5d3"/>
+<text x="574.9" y="21" font-size="13" font-weight="500" fill="#5b6672" text-anchor="middle">ponta</text>
+<line x1="62" x2="628" y1="244.0" y2="244.0" stroke="#dedbd2"/>
+<text x="52" y="248.0" font-size="13" fill="#5b6672" text-anchor="end">0</text>
+<line x1="62" x2="628" y1="167.6" y2="167.6" stroke="#dedbd2"/>
+<text x="52" y="171.6" font-size="13" fill="#5b6672" text-anchor="end">1.000</text>
+<line x1="62" x2="628" y1="91.1" y2="91.1" stroke="#dedbd2"/>
+<text x="52" y="95.1" font-size="13" fill="#5b6672" text-anchor="end">2.000</text>
+<line x1="62" x2="628" y1="184.4" y2="184.4" stroke="#16283b" stroke-dasharray="2 4" opacity=".5"/>
+<text x="638" y="188.4" font-size="13" fill="#5b6672">h mín 780</text>
+<line x1="62" x2="628" y1="45.3" y2="45.3" stroke="#16283b" stroke-dasharray="2 4" opacity=".5"/>
+<text x="638" y="49.3" font-size="13" fill="#5b6672">h máx 2.600</text>
+<text x="0" y="21" font-size="14" font-weight="600" fill="#16283b">Volume (m³)</text>
+<path d="M62.0,144.6 L73.8,163.9 L85.6,180.8 L97.4,138.9 L109.2,101.4 L121.0,67.6 L132.8,45.3 L144.5,86.7 L156.3,124.2 L168.1,155.5 L179.9,127.7 L191.7,101.2 L203.5,79.3 L215.3,60.0 L227.1,45.3 L238.9,88.3 L250.7,127.2 L262.5,159.8 L274.2,134.8 L286.0,163.5 L297.8,184.4 L309.6,184.4 L321.4,151.3 L333.2,122.8 L345.0,97.2 L356.8,63.6 L368.6,45.3 L380.4,74.2 L392.2,100.5 L404.0,123.8 L415.8,145.8 L427.5,175.0 L439.3,143.6 L451.1,116.6 L462.9,94.1 L474.7,73.5 L486.5,54.6 L498.3,45.3 L510.1,88.9 L521.9,126.9 L533.7,160.3 L545.5,134.6 L557.2,111.2 L569.0,142.7 L580.8,170.3 L592.6,184.4 L604.4,150.9 L616.2,122.9 L628.0,95.5" fill="none" stroke="#d0661a" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M62.0,144.6 L73.8,163.9 L85.6,179.2 L97.4,184.4 L109.2,184.4 L121.0,184.4 L132.8,182.8 L144.5,184.4 L156.3,184.4 L168.1,184.4 L179.9,184.4 L191.7,184.4 L203.5,184.4 L215.3,184.4 L227.1,184.4 L238.9,184.4 L250.7,177.2 L262.5,155.7 L274.2,131.1 L286.0,159.4 L297.8,176.9 L309.6,184.4 L321.4,184.4 L333.2,184.4 L345.0,184.4 L356.8,184.4 L368.6,184.4 L380.4,184.4 L392.2,184.4 L404.0,184.4 L415.8,184.4 L427.5,184.4 L439.3,184.4 L451.1,184.4 L462.9,184.4 L474.7,184.4 L486.5,184.4 L498.3,184.4 L510.1,184.4 L521.9,184.4 L533.7,175.3 L545.5,156.1 L557.2,130.5 L569.0,159.0 L580.8,176.5 L592.6,184.4 L604.4,184.4 L616.2,184.4 L628.0,184.4" fill="none" stroke="#00897b" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="628.0" cy="95.5" r="4.5" fill="#d0661a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="628.0" cy="184.4" r="4.5" fill="#00897b" stroke="#ffffff" stroke-width="2"/>
+<text x="638.0" y="100.5" font-size="14" font-weight="600" fill="#16283b">Usual</text>
+<text x="638.0" y="206.4" font-size="14" font-weight="600" fill="#16283b">Otimizado</text>
+<text x="0" y="294" font-size="14" font-weight="600" fill="#16283b">Bomba de captação (% da vazão)</text>
+<line x1="62" x2="628" y1="396.0" y2="396.0" stroke="#dedbd2"/>
+<text x="52" y="400.0" font-size="13" fill="#5b6672" text-anchor="end">0%</text>
+<line x1="62" x2="628" y1="306.0" y2="306.0" stroke="#dedbd2"/>
+<text x="52" y="310.0" font-size="13" fill="#5b6672" text-anchor="end">100%</text>
+<path d="M62.0,396.0 L62.0,396.0 L73.8,396.0 L73.8,396.0 L85.6,396.0 L85.6,306.0 L97.4,306.0 L97.4,306.0 L109.2,306.0 L109.2,306.0 L121.0,306.0 L121.0,319.8 L132.8,319.8 L132.8,396.0 L144.5,396.0 L144.5,396.0 L156.3,396.0 L156.3,396.0 L168.1,396.0 L168.1,306.0 L179.9,306.0 L179.9,306.0 L191.7,306.0 L191.7,306.0 L203.5,306.0 L203.5,306.0 L215.3,306.0 L215.3,308.0 L227.1,308.0 L227.1,396.0 L238.9,396.0 L238.9,396.0 L250.7,396.0 L250.7,396.0 L262.5,396.0 L262.5,306.0 L274.2,306.0 L274.2,396.0 L286.0,396.0 L286.0,389.0 L297.8,389.0 L297.8,357.1 L309.6,357.1 L309.6,306.0 L321.4,306.0 L321.4,306.0 L333.2,306.0 L333.2,306.0 L345.0,306.0 L345.0,306.0 L356.8,306.0 L356.8,323.3 L368.6,323.3 L368.6,396.0 L380.4,396.0 L380.4,396.0 L392.2,396.0 L392.2,396.0 L404.0,396.0 L404.0,396.0 L415.8,396.0 L415.8,396.0 L427.5,396.0 L427.5,306.0 L439.3,306.0 L439.3,306.0 L451.1,306.0 L451.1,306.0 L462.9,306.0 L462.9,306.0 L474.7,306.0 L474.7,306.0 L486.5,306.0 L486.5,314.4 L498.3,314.4 L498.3,396.0 L510.1,396.0 L510.1,396.0 L521.9,396.0 L521.9,396.0 L533.7,396.0 L533.7,306.0 L545.5,306.0 L545.5,306.0 L557.2,306.0 L557.2,396.0 L569.0,396.0 L569.0,396.0 L580.8,396.0 L580.8,376.2 L592.6,376.2 L592.6,306.0 L604.4,306.0 L604.4,306.0 L616.2,306.0 L616.2,306.0 L628.0,306.0" fill="none" stroke="#d0661a" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M62.0,396.0 L62.0,396.0 L73.8,396.0 L73.8,393.4 L85.6,393.4 L85.6,379.8 L97.4,379.8 L97.4,372.0 L109.2,372.0 L109.2,372.2 L121.0,372.2 L121.0,370.6 L132.8,370.6 L132.8,355.0 L144.5,355.0 L144.5,352.4 L156.3,352.4 L156.3,356.3 L168.1,356.3 L168.1,354.2 L179.9,354.2 L179.9,356.5 L191.7,356.5 L191.7,353.6 L203.5,353.6 L203.5,352.8 L215.3,352.8 L215.3,350.6 L227.1,350.6 L227.1,350.3 L238.9,350.3 L238.9,338.7 L250.7,338.7 L250.7,318.9 L262.5,318.9 L262.5,306.0 L274.2,306.0 L274.2,394.7 L286.0,394.7 L286.0,383.2 L297.8,383.2 L297.8,367.7 L309.6,367.7 L309.6,358.0 L321.4,358.0 L321.4,355.8 L333.2,355.8 L333.2,355.9 L345.0,355.9 L345.0,372.4 L356.8,372.4 L356.8,371.0 L368.6,371.0 L368.6,372.5 L380.4,372.5 L380.4,372.0 L392.2,372.0 L392.2,372.6 L404.0,372.6 L404.0,371.0 L415.8,371.0 L415.8,356.2 L427.5,356.2 L427.5,356.8 L439.3,356.8 L439.3,354.8 L451.1,354.8 L451.1,351.9 L462.9,351.9 L462.9,352.4 L474.7,352.4 L474.7,353.2 L486.5,353.2 L486.5,349.3 L498.3,349.3 L498.3,349.3 L510.1,349.3 L510.1,351.4 L521.9,351.4 L521.9,338.3 L533.7,338.3 L533.7,318.4 L545.5,318.4 L545.5,306.0 L557.2,306.0 L557.2,394.4 L569.0,394.4 L569.0,382.8 L580.8,382.8 L580.8,367.3 L592.6,367.3 L592.6,358.5 L604.4,358.5 L604.4,355.3 L616.2,355.3 L616.2,358.6 L628.0,358.6" fill="none" stroke="#00897b" stroke-width="3" stroke-linejoin="round"/>
+<text x="62.0" y="416" font-size="13" fill="#5b6672" text-anchor="middle">0h</text>
+<text x="132.8" y="416" font-size="13" fill="#5b6672" text-anchor="middle">6h</text>
+<text x="203.5" y="416" font-size="13" fill="#5b6672" text-anchor="middle">12h</text>
+<text x="274.2" y="416" font-size="13" fill="#5b6672" text-anchor="middle">18h</text>
+<text x="345.0" y="416" font-size="13" fill="#5b6672" text-anchor="middle">0h</text>
+<text x="415.8" y="416" font-size="13" fill="#5b6672" text-anchor="middle">6h</text>
+<text x="486.5" y="416" font-size="13" fill="#5b6672" text-anchor="middle">12h</text>
+<text x="557.2" y="416" font-size="13" fill="#5b6672" text-anchor="middle">18h</text>
+<text x="628.0" y="416" font-size="13" fill="#5b6672" text-anchor="middle">0h</text>
+<text x="203.5" y="438" font-size="13" font-weight="600" fill="#16283b" text-anchor="middle">dia 1</text>
+<text x="486.5" y="438" font-size="13" font-weight="600" fill="#16283b" text-anchor="middle">dia 2</text>
+<line x1="345.0" x2="345.0" y1="30" y2="396" stroke="#dedbd2"/>
+</svg></div>
+      <div class="col f1" style="gap:14px">
+        <div class="callout warm small"><div style="margin-bottom:4px"><span class="key dash"></span><b>Usual</b></div>Enche até o máximo e opera aos saltos: em 81% das horas a bomba está em 0% ou 100%.</div>
+        <div class="callout small"><div style="margin-bottom:4px"><span class="key"></span><b>Otimizado</b></div>Fica em h mín, porque água estocada vaza, e enche nas horas antes da ponta. 186 dos 192 valores de x ficam entre 0 e 1.</div>
+        <div class="callout gray small"><b>Transferências nunca usadas</b> (z = 0): captar no próprio reservatório é sempre mais barato nesta instância.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · Resultados: comparação justa -->
+<section class="slide" data-sec="4">
+  <div class="eyebrow"><span class="num">05</span>Resultados</div>
+  <h2>Numa comparação justa, os 33% viram 17,3%</h2>
+  <div class="body">
+    <div class="stairs">
+      <div class="card"><div class="label gray">Como está</div><div class="num">33,0%</div><p class="small muted">Economia em f, com βx² e ρΔx² contando como custo</p></div>
+      <div class="arrow">
+        <svg width="80" height="20" viewBox="0 0 80 20"><path d="M2 10 H72 M64 3 L74 10 L64 17" fill="none" stroke="#5b6672" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>tira βx² e ρΔx²</b><br>não são energia paga</span>
+      </div>
+      <div class="card"><div class="label gray">Só energia</div><div class="num">23,1%</div><p class="small muted">Só o custo linear Σcx + Σγz, a métrica do artigo</p></div>
+      <div class="arrow">
+        <svg width="80" height="20" viewBox="0 0 80 20"><path d="M2 10 H72 M64 3 L74 10 L64 17" fill="none" stroke="#5b6672" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>exige o mesmo volume final</b><br>na hora 48</span>
+      </div>
+      <div class="card hl"><div class="label">Comparação justa</div><div class="num" style="color:var(--teal-ink)">17,3%</div><p class="small muted">Energia linear, com I<sub>j,48</sub> ≥ volume final do Usual</p></div>
+    </div>
+    <div class="row" style="margin-top:28px;gap:24px;align-items:stretch">
+      <p class="callout gray small f14">Sem restrição no fim, o otimizador esvazia tudo até h mín na hora 48, enquanto o Usual termina com bem mais água. Os termos βx² e ρΔx² punem justamente quem opera aos saltos, como o Usual.</p>
+      <div class="card f1" style="display:flex;align-items:center;gap:18px;padding:16px 22px">
+        <div class="serif" style="font-size:44px;font-weight:600;color:var(--navy);line-height:1">19,05%</div>
+        <div class="xs muted">economia do artigo contra o seu Método Usual, 4ª classe (Tabela 8)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 · Conclusão -->
+<section class="slide" data-sec="5">
+  <div class="eyebrow"><span class="num">06</span>Conclusão</div>
+  <h2>O que fica do trabalho</h2>
+  <div class="body">
+    <div class="row" style="gap:32px;align-items:stretch">
+      <div class="col f14" style="gap:22px;justify-content:center">
+        <div class="take"><div class="n">1</div><div>O modelo inteiro-misto sobre o SAAE vira um problema <b>contínuo, suave e estritamente convexo</b>, sem perder o sentido físico.</div></div>
+        <div class="take"><div class="n">2</div><div>Dois métodos independentes, SLSQP e Lagrangeano Aumentado, chegam ao <b>mesmo ótimo global</b>.</div></div>
+        <div class="take"><div class="n">3</div><div>A otimização economiza <b>17% a 33%</b>, conforme a métrica, em linha com os 19% do artigo. O “encher antes da ponta” surge sozinho.</div></div>
+      </div>
+      <div class="card f1 col" style="gap:14px;background:#efece5;box-shadow:none;border-color:#e2ded4">
+        <div class="label gray" style="margin:0">Limitações</div>
+        <ul class="clean" style="font-size:19px">
+          <li>Demanda sintética; β e ρ sem calibração com dados reais.</li>
+          <li>Uma única instância (θ = 10%, semente 42).</li>
+          <li>Nesta instância a rede fica inativa (z = 0): o problema se separa em 4.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="xs muted" style="margin-top:28px">Soler, Toledo, Santos e Arenales (2016), <i>Production</i> 26(2), 385–401 · Nocedal e Wright (2006), <i>Numerical Optimization</i> · Kraft (1988), SLSQP · Byrd et al. (1995), L-BFGS-B</p>
+  </div>
+</section>
+
+<script>
+// rodapé: barra de progresso pelos 6 blocos e numeração
+const blocos=["Introdução","Modelo do artigo","Modelo adaptado","Métodos","Resultados","Conclusão"];
+document.querySelectorAll(".slide").forEach((s,i)=>{
+  if(s.classList.contains("cover"))return;
+  const sec=+s.dataset.sec, f=document.createElement("div");
+  f.className="foot";
+  f.innerHTML='<div class="prog">'+blocos.map((b,k)=>`<div class="${k===sec?"on":k<sec?"done":""}">${b}</div>`).join("")+`</div><div class="pg">${i+1}</div>`;
+  s.appendChild(f);
+});
+</script>
+<script>
+// ===== interatividade =====
+(()=>{
+const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelectorAll(q)];
+const slides=$$(".slide"), B=document.body, NS="http://www.w3.org/2000/svg";
+const fmt=(v,d=2)=>v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const el=(tag,cls,html="")=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+const sv=(tag,at,pai)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);pai&&pai.appendChild(e);return e};
+
+// --- navegação ---
+const bar=el("div","ui bar-ui",'<button data-a="ant" aria-label="Slide anterior">‹</button><span class="num-ui"></span><button data-a="prox" aria-label="Próximo slide">›</button><button data-a="ov">Grade</button><button data-a="help" aria-label="Ajuda">?</button><button class="main" data-a="full">Apresentar</button>');
+const tip=el("div","ui tip"), help=el("div","ui help",'<div class="card"><h3>Atalhos</h3><table><tr><td><kbd>→</kbd> <kbd>espaço</kbd> / <kbd>←</kbd></td><td>próximo / anterior</td></tr><tr><td><kbd>F</kbd></td><td>apresentar em tela cheia</td></tr><tr><td><kbd>P</kbd></td><td>apresentar na janela</td></tr><tr><td><kbd>G</kbd></td><td>grade com todos os slides</td></tr><tr><td>canto inferior direito</td><td>botões (na apresentação, aparecem com o mouse em cima)</td></tr><tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>primeiro / último</td></tr><tr><td><kbd>Esc</kbd></td><td>solta o destaque; depois, sai do modo</td></tr></table><p class="xs muted">Passe o mouse sobre símbolos, tabelas e gráficos para ver as ligações; clique para fixar. Os blocos do rodapé levam a cada parte.</p></div>');
+B.append(bar,tip,help);
+let cur=0;
+const modo=m=>B.classList.contains(m);
+const escala=()=>B.style.setProperty("--k",Math.min(innerWidth/1280,innerHeight/720));
+function marca(i){
+  if(i!==cur)slides[cur].dispatchEvent(new Event("solta"));
+  cur=i;slides.forEach((s,k)=>s.classList.toggle("cur",k===i));
+  $(".num-ui",bar).textContent=`${i+1} / ${slides.length}`;
+  history.replaceState(null,"","#"+(i+1));
+}
+function vai(i,suave=true){
+  i=Math.max(0,Math.min(slides.length-1,i));marca(i);some();
+  if(!modo("present"))slides[i].scrollIntoView({block:"center",behavior:suave?"smooth":"auto"});
+}
+function entra(m){B.classList.remove("present","ov");if(m)B.classList.add(m);escala();some();if(m!=="present")vai(cur,false);acorda()}
+async function cheia(){
+  entra("present");
+  try{await document.documentElement.requestFullscreen()}catch(e){}
+}
+document.addEventListener("fullscreenchange",()=>{escala();if(!document.fullscreenElement&&modo("present"))entra("")});
+addEventListener("resize",escala);
+let tm;function acorda(){B.classList.remove("idle");clearTimeout(tm);tm=setTimeout(()=>B.classList.add("idle"),2500)}
+addEventListener("pointermove",acorda);
+let sTm;addEventListener("scroll",()=>{if(modo("present")||modo("ov"))return;clearTimeout(sTm);sTm=setTimeout(()=>{
+  let m=0,md=1e9;slides.forEach((s,i)=>{const r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<md){md=d;m=i}});marca(m)},120)},{passive:true});
+bar.addEventListener("click",e=>{const a=e.target.dataset.a;if(!a)return;e.target.blur();
+  ({ant:()=>vai(cur-1),prox:()=>vai(cur+1),ov:()=>entra(modo("ov")?"":"ov"),help:()=>help.classList.toggle("on"),full:()=>modo("present")?(document.fullscreenElement?document.exitFullscreen():entra("")):cheia()})[a]()});
+help.addEventListener("click",()=>help.classList.remove("on"));
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target, k=e.key;
+  if(t.matches&&t.matches("input")&&k!=="Escape")return;
+  if(t.matches&&t.matches("button")&&(k===" "||k==="Enter"))return;
+  const ac={ArrowRight:()=>vai(cur+1),PageDown:()=>vai(cur+1)," ":()=>vai(cur+1),ArrowLeft:()=>vai(cur-1),PageUp:()=>vai(cur-1),Home:()=>vai(0),End:()=>vai(slides.length-1),
+    f:()=>document.fullscreenElement?document.exitFullscreen():cheia(),p:()=>entra(modo("present")?"":"present"),g:()=>entra(modo("ov")?"":"ov"),"?":()=>help.classList.toggle("on"),
+    Enter:()=>modo("ov")&&entra(""),
+    Escape:()=>{if(help.classList.contains("on"))help.classList.remove("on");else if(slides[cur].classList.contains("foco"))slides[cur].dispatchEvent(new Event("solta"));else if(modo("ov")||modo("present"))entra("")}};
+  const f=ac[k.length===1?k.toLowerCase():k];if(f){e.preventDefault();f()}
+});
+slides.forEach((s,i)=>s.addEventListener("click",()=>{if(modo("ov")){cur=i;entra("")}}));
+let tx=null;
+addEventListener("touchstart",e=>{tx=e.target.matches("input")?null:e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(tx===null||!modo("present"))return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)vai(cur+(d<0?1:-1))});
+$$(".prog").forEach(p=>[...p.children].forEach((d,k)=>d.addEventListener("click",e=>{e.stopPropagation();if(modo("ov"))return;vai(slides.findIndex(s=>+s.dataset.sec===k))})));
+
+// --- dica flutuante ---
+function mostra(e,html){tip.innerHTML=html;tip.classList.add("on");
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.min(innerWidth-w-8,e.clientX+18+w>innerWidth?e.clientX-w-18:e.clientX+18)+"px";
+  tip.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY-h/2))+"px"}
+function some(){tip.classList.remove("on")}
+const dica=(x,html)=>{x.addEventListener("pointermove",e=>{if(!modo("ov"))mostra(e,typeof html==="function"?html():html)});x.addEventListener("pointerleave",some)};
+
+// --- destaque ligado: elementos que compartilham uma chave acendem juntos ---
+const chave=(x,k)=>{if(x)x.dataset.h=((x.dataset.h||"")+" "+k).trim()};
+function liga(s){
+  let fixo=null;
+  const pinta=ks=>{s.classList.toggle("foco",!!ks);$$("[data-h]",s).forEach(x=>x.classList.toggle("act",!!ks&&x.dataset.h.split(" ").some(k=>ks.includes(k))))};
+  const chaves=x=>(x.dataset.s||x.dataset.h).split(" ");
+  s.addEventListener("pointerover",e=>{if(fixo||modo("ov"))return;const x=e.target.closest("[data-h]");pinta(x?chaves(x):null)});
+  s.addEventListener("pointerleave",()=>{if(!fixo)pinta(null)});
+  s.addEventListener("click",e=>{if(modo("ov")||e.target.closest("input,button,.foot"))return;const x=e.target.closest("[data-h]");
+    if(!x||x===fixo){fixo=null;pinta(null)}else{fixo=x;pinta(chaves(x))}});
+  s.addEventListener("solta",()=>{fixo=null;pinta(null)});
+}
+const S=n=>slides[n-1];
+
+// slide 3: rede <-> tabelas
+{const s=S(3),svg=$("svg",s),[t1,t2]=$$("table",s);
+ $$("rect,text,line",svg).forEach(x=>{const n=a=>+x.getAttribute(a);
+   if(x.tagName==="line"&&n("y1")===n("y2"))return;
+   if(x.closest("marker")||(x.tagName==="text"&&+x.getAttribute("font-size")===13))return;
+   const cx=x.tagName==="line"?n("x1"):x.tagName==="rect"?n("x")+n("width")/2:n("x");
+   chave(x,"r"+(Math.round((cx-70)/140)+1))});
+ $$("line",svg).filter(x=>x.getAttribute("y1")===x.getAttribute("y2")).forEach((x,i)=>{chave(x,"e"+i);
+   const h=x.cloneNode();h.removeAttribute("marker-end");h.setAttribute("stroke","transparent");h.setAttribute("stroke-width",20);h.setAttribute("class","hit");svg.appendChild(h)});
+ $$("tr",t1).slice(1).forEach((r,i)=>chave(r,"e"+i));$$("tr",t2).slice(1).forEach((r,i)=>chave(r,"r"+(i+1)));liga(s)}
+
+// slide 4: símbolo <-> definição
+{const s=S(4);
+ $$(".sym",s).forEach((x,i)=>chave(x,"v"+i));$$(".def",s).forEach((x,i)=>chave(x,"v"+i));
+ $$(".eqd .tag",s).concat($$(".defs .hd",s)).forEach((x,i)=>{const c=i%3;chave(x,`v${2*c} v${2*c+1}`)});
+ const c=$$(".cell",s);[["v1","v5"],["vol"],["v1","v3"],["v3"]].forEach((k,i)=>k.forEach(q=>chave(c[i],q)));liga(s)}
+
+// slide 5: termo <-> cartão, com simulador
+{const s=S(5),cs=$$(".legend3 .card",s);
+ $$(".term",s).forEach(x=>chave(x,"t"+x.dataset.n));
+ cs.forEach((c,i)=>{c.dataset.s="t"+(i+1);[$(".hd",c),$(".map",c),$("p",c)].forEach(x=>chave(x,"t"+(i+1)))});
+ const campo=(id,rot,v)=>`<label><span>${rot} = <b id="v-${id}"></b></span><input type="range" min="0" max="1" step="0.05" value="${v}" id="${id}" aria-label="${rot}"></label>`;
+ cs[0].append(el("div","lab",campo("lx","x",1)+'<output id="o1"></output>'));
+ cs[1].append(el("div","lab",'<span>1 h com <b id="v-lx2"></b> da vazão:</span><output id="o2"></output>'));
+ cs[2].append(el("div","lab",campo("la","x<sub>t−1</sub>",0)+campo("lb","x<sub>t</sub>",1)+'<output id="o3"></output>'));
+ $("#la").setAttribute("aria-label","x da hora anterior");$("#lb").setAttribute("aria-label","x da hora atual");
+ const at=()=>{const x=+$("#lx").value,a=+$("#la").value,b=+$("#lb").value;
+   $("#v-lx").textContent=fmt(x);$("#v-lx2").textContent=fmt(100*x,0)+"%";$("#v-la").textContent=fmt(a);$("#v-lb").textContent=fmt(b);
+   $("#o1").textContent=`energia: ${fmt(x)} c`;
+   $("#o2").textContent=`extra: ${fmt(.35*x*x,3)} c · total ${fmt(x+.35*x*x,3)} c`;
+   $("#o3").textContent=`penalidade: 15 · (${fmt(b-a).replace("-","−")})² = ${fmt(15*(b-a)**2)}`};
+ $$("input",s).forEach(i=>{i.addEventListener("input",at);i.addEventListener("pointerup",()=>i.blur())});at();liga(s)}
+
+// slide 6: equação <-> u, b, M; bloco de u <-> coluna de M
+{const s=S(6),[cu,cb,cm]=$$(".parts .card",s),[gb,gm]=$$(".eqd .grp",s);
+ chave(gb,"b");chave($(".hd",cb),"b");$$("p,.ex",cb).forEach(x=>chave(x,"b"));
+ chave(gm,"m");gm.dataset.s="m";$$(".hd,p,.ex",cu).forEach(x=>chave(x,"m"));$$(".hd,.ent,.ex",cm).forEach(x=>chave(x,"m"));
+ const su=$("svg",cu),sm=$("svg",cm),lig=[[1,2],[3,2],[3,4],[4,3]],v=[70,120,107,750],w=[70,40,80,80];
+ const sub=n=>"<sub>"+n+"</sub>";
+ const ru=$$("rect",su),tu=$$("text",su).slice(0,8);
+ ru.forEach((r,i)=>{[r,tu[i]].forEach(x=>{chave(x,"m");chave(x,"c"+i);x.dataset.s="c"+i})});
+ const rm=$$("rect",sm),pol=$$("polygon",sm);
+ rm.forEach((r,n)=>{const c=n>>2,l=n%4;chave(r,"m");chave(r,"c"+c);r.dataset.s="c"+c});
+ pol.forEach(p=>{const [x,y]=p.getAttribute("points").split(/[ ,]/).map(Number);const n=rm.findIndex(r=>Math.abs(+r.getAttribute("x")+2-x)<1&&Math.abs(+r.getAttribute("y")+2-y)<1),c=n>>2;chave(p,"m");chave(p,"c"+c);p.dataset.s="c"+c;p.dataset.n=n});
+ const texto=n=>{const c=n>>2,l=n%4+1;
+   if(c<4)return c+1===l?`<b>Captação da bomba ${l} em R${l}</b><br>+${v[c]} · 0,9<sup>t−s</sup> m³, se s ≤ t`:`Bomba ${c+1} não alimenta R${l}: bloco nulo`;
+   const [a,d]=lig[c-4],z=w[c-4];
+   return l===a?`<b>Transferência ${a}→${d} sai de R${l}</b><br>−${z} · 0,9<sup>t−s</sup> m³, se s ≤ t`:l===d?`<b>Transferência ${a}→${d} entra em R${l}</b><br>+${z} · 0,9<sup>t−s</sup> m³, se s ≤ t`:`Ligação ${a}→${d} não toca R${l}: bloco nulo`};
+ rm.forEach((r,n)=>dica(r,texto(n)));pol.forEach(p=>dica(p,texto(+p.dataset.n)));
+ ru.forEach((r,i)=>[r,tu[i]].forEach(x=>dica(x,i<4?`<b>x${sub(i+1)}</b>: captação da bomba ${i+1}<br>posições ${48*i+1} a ${48*i+48} de u`:`<b>z${sub(i-3)}</b>: transferência ${lig[i-4].join("→")}<br>posições ${48*i+1} a ${48*i+48} de u`)));liga(s)}
+
+// slide 13: diferença em relação ao Usual
+$$(".bar",S(13)).forEach((b,i)=>dica(b,i?"<b>−13.582,60</b> em relação ao Usual<br>redução de <b>33,04%</b>":"Referência da comparação"));
+
+// slide 14: reservatórios 1 a 4 e leitura hora a hora
+{const D={"1":{"Iu":[100.0,78.1,129.1,174.1,200.0,169.4,140.2,100.1,63.9,104.0,138.8,170.4,196.6,200.0,151.3,109.1,72.1,107.3,141.2,103.1,69.6,60.0,101.8,137.1,169.2,200.0,169.2,140.9,116.3,93.9,72.8,109.5,141.7,173.2,200.0,155.1,115.8,78.5,113.5,146.0,173.4,199.0,200.0,156.5,118.8,83.0,120.8,156.4,188.8],"Io":[100.0,78.1,64.6,60.0,60.0,60.0,62.7,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,61.2,73.4,94.2,116.3,90.1,69.3,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,62.9,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,62.0,72.5,94.2,113.4,88.2,69.1,60.0,60.0,60.0,60.0],"xu":[0.0,1.0,1.0,0.786,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.728,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.301,1.0,1.0,1.0,0.851,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,0.98,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.709,0.0,0.0,0.0,1.0,1.0,1.0],"xo":[0.0,0.079,0.199,0.253,0.238,0.299,0.423,0.46,0.422,0.44,0.436,0.468,0.485,0.496,0.489,0.635,0.796,0.813,0.134,0.163,0.304,0.403,0.435,0.431,0.255,0.24,0.247,0.236,0.239,0.294,0.42,0.47,0.433,0.436,0.441,0.425,0.453,0.474,0.487,0.639,0.801,0.818,0.138,0.168,0.312,0.427,0.405,0.4],"min":60.0,"max":200.0},"2":{"Iu":[375.0,317.4,267.3,342.0,409.9,468.5,521.6,545.1,565.8,586.6,604.6,623.7,641.1,648.9,657.4,664.4,669.2,674.4,679.8,572.4,477.4,393.6,315.6,246.9,303.7,372.8,436.8,495.0,546.7,593.2,633.9,647.2,657.6,667.8,678.8,685.8,696.6,703.8,709.7,710.2,712.7,717.2,718.6,609.9,508.7,419.2,339.0,267.3,320.8],"Io":[375.0,317.4,267.3,235.8,225.0,225.0,229.9,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.4,243.3,280.8,317.3,272.3,237.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,229.2,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,245.2,285.8,321.9,278.8,240.2,225.0,225.0,225.0,225.0],"xu":[0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0],"xo":[0.0,0.0,0.115,0.256,0.357,0.395,0.52,0.561,0.543,0.549,0.524,0.523,0.588,0.576,0.585,0.743,0.914,0.932,0.217,0.248,0.398,0.509,0.498,0.508,0.359,0.343,0.339,0.344,0.345,0.389,0.517,0.561,0.554,0.54,0.563,0.526,0.548,0.552,0.591,0.743,0.912,0.93,0.215,0.246,0.396,0.506,0.502,0.519],"min":225.0,"max":750.0},"3":{"Iu":[53.0,106.0,79.2,54.9,106.0,76.9,51.2,106.0,54.3,106.0,55.8,106.0,58.5,106.0,51.0,106.0,55.7,106.0,53.1,32.0,32.0,32.0,99.8,106.0,59.9,36.3,106.0,79.2,54.1,32.6,106.0,58.2,106.0,59.6,106.0,59.2,106.0,53.1,106.0,53.1,106.0,50.6,106.0,59.1,32.0,32.0,101.1,106.0,60.2],"Io":[53.0,35.3,32.0,32.0,32.0,32.0,34.9,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,46.4,76.1,106.0,71.4,42.1,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,35.6,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,48.5,74.6,106.0,67.3,41.7,32.0,32.0,32.0,32.0],"xu":[0.704,0.0,0.0,0.703,0.0,0.0,0.904,0.0,0.908,0.0,0.876,0.0,0.863,0.0,0.949,0.0,0.9,0.0,0.16,0.373,0.368,1.0,0.473,0.0,0.0,0.852,0.0,0.0,0.0,0.879,0.0,0.838,0.0,0.852,0.0,0.875,0.0,0.924,0.0,0.905,0.0,0.954,0.0,0.106,0.354,1.0,0.488,0.0],"xo":[0.043,0.154,0.182,0.204,0.203,0.224,0.35,0.414,0.403,0.4,0.385,0.374,0.395,0.445,0.417,0.536,0.699,0.745,0.084,0.137,0.283,0.366,0.351,0.362,0.195,0.196,0.182,0.19,0.18,0.226,0.348,0.367,0.365,0.392,0.369,0.412,0.425,0.41,0.426,0.544,0.708,0.752,0.077,0.127,0.272,0.354,0.378,0.359],"min":32.0,"max":106.0},"4":{"Iu":[1300.0,1048.6,826.4,1375.2,1865.4,2308.2,2600.0,2057.9,1567.0,1157.6,1521.4,1867.9,2155.6,2407.8,2600.0,2036.9,1528.1,1101.2,1429.1,1052.9,780.0,780.0,1213.3,1585.3,1921.0,2360.6,2600.0,2222.2,1877.8,1572.9,1285.2,903.0,1314.1,1667.3,1961.4,2230.3,2478.5,2600.0,2029.1,1532.8,1095.6,1430.8,1737.7,1325.1,964.7,780.0,1217.5,1585.0,1942.8],"Io":[1300.0,1048.6,848.2,780.0,780.0,780.0,800.9,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,874.4,1155.1,1477.7,1107.4,878.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,899.0,1150.6,1485.5,1111.6,882.7,780.0,780.0,780.0,780.0],"xu":[0.0,0.0,1.0,1.0,1.0,0.847,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.977,0.0,0.0,0.0,1.0,0.0,0.077,0.432,1.0,1.0,1.0,1.0,0.808,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,0.907,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.22,1.0,1.0,1.0],"xo":[0.0,0.029,0.18,0.267,0.265,0.282,0.455,0.484,0.441,0.465,0.439,0.471,0.48,0.504,0.508,0.637,0.856,1.0,0.014,0.143,0.314,0.422,0.446,0.445,0.262,0.278,0.261,0.267,0.26,0.278,0.442,0.435,0.458,0.49,0.484,0.476,0.518,0.519,0.495,0.641,0.862,1.0,0.018,0.147,0.319,0.417,0.452,0.416],"min":780.0,"max":2600.0}};
+ const s=S(14),svg=$("svg",s),paths=$$("path",svg),circ=$$("circle",svg),tx=$$("text",svg),ln=$$("line",svg);
+ const X=h=>62+h*566/48,ph=new Set([18,19,20,42,43,44]);let R=4;
+ const orig={p:paths.map(p=>p.getAttribute("d")),c:circ.map(c=>c.getAttribute("cy"))};
+ const ache=t=>tx.find(x=>x.textContent===t);
+ const tMin=ache("h mín 780"),tMax=ache("h máx 2.600"),tk=[ache("1.000"),ache("2.000")],tU=ache("Usual"),tO=ache("Otimizado");
+ const gr=[ln.find(l=>l.getAttribute("y1")==="167.6"),ln.find(l=>l.getAttribute("y1")==="91.1")],lMin=ln.find(l=>l.getAttribute("y1")==="184.4");
+ const ticks={1:[100,150],2:[250,500],3:[50,75],4:[1000,2000]},sub=$(".sub",s),sub0=sub.textContent;
+ const Y=(v,r=R)=>244-v/D[r].max*198.7,P=x=>396-90*x,n=x=>x.toFixed(1),yy=(e,y)=>{e.setAttribute("y1",n(y));e.setAttribute("y2",n(y))};
+ const tabs=el("div","rtabs",[1,2,3,4].map(r=>`<button data-r="${r}" aria-pressed="${r===4}">R${r}</button>`).join(""));tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Reservatório");s.appendChild(tabs);
+ function escolhe(r){R=r;const d=D[r],yMin=Y(d.min);
+   $$("button",tabs).forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===r));
+   const vol=a=>"M"+a.map((v,h)=>n(X(h))+","+n(Y(v))).join(" L"),deg=a=>"M62.0,396.0 L"+a.map((v,h)=>`${n(X(h))},${n(P(v))} L${n(X(h+1))},${n(P(v))}`).join(" L");
+   [vol(d.Iu),vol(d.Io),deg(d.xu),deg(d.xo)].forEach((q,i)=>paths[i].setAttribute("d",r===4?orig.p[i]:q));
+   const cu=Y(d.Iu[48]),co=Y(d.Io[48]);
+   circ[0].setAttribute("cy",r===4?orig.c[0]:n(cu));circ[1].setAttribute("cy",r===4?orig.c[1]:n(co));
+   yy(lMin,yMin);tMin.setAttribute("y",n(yMin+4));tMin.textContent="h mín "+fmt(d.min,0);tMax.textContent="h máx "+fmt(d.max,0);
+   ticks[r].forEach((v,i)=>{yy(gr[i],Y(v));tk[i].setAttribute("y",n(Y(v)+4));tk[i].textContent=fmt(v,0)});
+   tO.setAttribute("y",n(yMin+22));
+   let yu=cu+5;if(Math.abs(yu-yMin-4)<18)yu=yMin-14;if(Math.abs(yu-49.3)<18)yu=69;tU.setAttribute("y",n(yu));
+   sub.textContent=r===4?sub0:"· Reservatório "+r;svg.setAttribute("aria-label",`Volume e operação da bomba do reservatório ${r} em 48 horas, Método Usual contra Otimizado`)}
+ tabs.addEventListener("click",e=>{const r=+e.target.dataset.r;if(r){escolhe(r);e.target.blur()}});
+ addEventListener("beforeprint",()=>escolhe(4));
+ const g=sv("g",{class:"hit",visibility:"hidden","pointer-events":"none"},svg);
+ const fx=sv("rect",{y:30,height:366,width:566/48,fill:"#16283b",opacity:.1},g);
+ const pt=["#d0661a","#00897b"].map(f=>sv("circle",{r:5.5,fill:f,stroke:"#fff","stroke-width":2},g));
+ const alvo=sv("rect",{x:62,y:24,width:566,height:380,fill:"transparent",class:"hit"},svg);
+ alvo.addEventListener("pointermove",e=>{if(modo("ov"))return;
+   const b=alvo.getBoundingClientRect(),t=Math.max(0,Math.min(47,Math.floor((e.clientX-b.left)/b.width*48))),d=D[R];
+   g.setAttribute("visibility","visible");fx.setAttribute("x",X(t));
+   [d.Iu,d.Io].forEach((a,i)=>{pt[i].setAttribute("cx",X(t+1));pt[i].setAttribute("cy",Y(a[t+1]))});
+   mostra(e,`<b>Dia ${t<24?1:2}, ${t%24}h às ${t%24+1}h</b>${ph.has(t)?" · ponta":""}<table><tr><td></td><td class="u">Usual</td><td class="o">Otimizado</td></tr><tr><td>Bomba</td><td>${fmt(100*d.xu[t],0)}%</td><td>${fmt(100*d.xo[t],0)}%</td></tr><tr><td>Volume ao fim (m³)</td><td>${fmt(d.Iu[t+1],0)}</td><td>${fmt(d.Io[t+1],0)}</td></tr></table>`)});
+ alvo.addEventListener("pointerleave",()=>{g.setAttribute("visibility","hidden");some()});
+ // passar o mouse na legenda isola a série
+ const co=$$(".callout",s);[[0,2,"o"],[1,3,"u"]].forEach(([a,b],i)=>{const outra=[paths[1-a],paths[b===2?3:2],circ[1-i],i?tU:tO];
+   outra.forEach(x=>x.classList.add("serie"));
+   co[i].addEventListener("pointerenter",()=>outra.forEach(x=>x.style.opacity=.12));co[i].addEventListener("pointerleave",()=>outra.forEach(x=>x.style.opacity=""))})}
+
+escala();
+const ini=parseInt(location.hash.slice(1));marca(ini>0&&ini<=slides.length?ini-1:0);if(ini>1)addEventListener("load",()=>vai(ini-1,false));
+})();
+</script>
+</body>
+</html>
