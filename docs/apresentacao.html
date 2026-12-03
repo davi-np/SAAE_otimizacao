@@ -187,6 +187,13 @@ ul.clean li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;he
 .s6 .ent i{display:inline-block;width:13px;height:13px;margin-right:5px;clip-path:polygon(0 0,0 100%,100% 100%)}
 .s6 .gain{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:18px;color:var(--muted)}
 .s6 .gain b{font-family:var(--serif);font-size:24px;color:var(--navy);margin-right:8px}
+/* passos numerados e código (slides 8 a 12) */
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:#efece5;color:var(--ink);border-radius:5px;padding:1px 6px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 22px;box-shadow:var(--shadow);font-size:16.5px;line-height:1.42}
+.step .c{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px}
+.step .c.t{background:var(--teal)}.step .c.o{background:var(--orange)}
+tr.la td{background:var(--teal-soft);font-weight:600}
 /* ===== interatividade (só na tela; o PDF não muda) ===== */
 .ui,.lab,.rtabs,.hit{display:none}
 @media screen{
@@ -518,98 +525,126 @@ body.ov .slide:hover,body.ov .slide.cur{outline:14px solid var(--teal)}
   </div>
 </section>
 
-<!-- 8 · Métodos -->
+<!-- 8 · Métodos: SLSQP -->
 <section class="slide" data-sec="3">
-  <div class="eyebrow"><span class="num">04</span>Métodos</div>
-  <h2>Dois métodos, implementados de formas diferentes</h2>
-  <div class="body">
-    <div class="row" style="align-items:stretch">
-      <div class="card f1 col" style="gap:14px;padding:26px 30px">
-        <div><div class="label" style="margin-bottom:4px">Método 1 · SciPy</div><div class="big">SLSQP</div></div>
-        <p class="small">Programação Quadrática Sequencial: a cada iteração resolve um QP com modelo quadrático (BFGS) do Lagrangeano e restrições linearizadas.</p>
-        <div class="callout small" style="padding:10px 14px 10px 16px"><b>Por quê:</b> feito para objetivo suave com desigualdades e caixa, exatamente o nosso caso. A linearização das restrições é exata.</div>
-        <p class="small"><b>Convergência:</b> com LICQ e condição de 2ª ordem, convergência local superlinear a um ponto KKT.</p>
-        <p class="xs muted" style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line)">Gradiente e jacobianas analíticos · ftol = 10⁻⁸ · u₀ = 0,35</p>
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Método 1</span></div>
+  <h2>SLSQP: Programação Quadrática Sequencial</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="row" style="align-items:stretch;gap:24px">
+      <div class="card f1 col" style="gap:10px;border-top:4px solid var(--navy);padding:20px 28px">
+        <div><div class="label gray" style="margin-bottom:2px">O que é e por que escolhemos</div><div class="big" style="font-size:24px">Referência de alta precisão</div></div>
+        <p style="font-size:17px">Algoritmo da família <b>SQP</b> (Kraft, 1988), disponível em <code>scipy.optimize.minimize</code>, projetado para problemas suaves com restrições gerais de igualdade, desigualdade e caixa.</p>
+        <ul class="clean" style="font-size:16px;gap:8px">
+          <li><b>Aplicabilidade:</b> ideal para problemas contínuos diferenciáveis de pequeno e médio porte (aqui, 384 variáveis).</li>
+          <li><b>Uso atual:</b> padrão em engenharia de processos, controle ótimo e operação de sistemas energéticos.</li>
+          <li><b>Papel no trabalho:</b> referência externa com viabilidade quase exata para validar nossa implementação própria.</li>
+        </ul>
       </div>
-      <div class="card f1 col" style="gap:14px;padding:26px 30px">
-        <div><div class="label" style="margin-bottom:4px">Método 2 · Implementação própria</div><div class="big">Lagrangeano Aumentado</div></div>
-        <p class="small">Leva as 384 restrições de volume ao objetivo e resolve subproblemas só com a caixa [0, 1], via L-BFGS-B (quase-Newton com memória limitada).</p>
-        <div class="callout small" style="padding:10px 14px 10px 16px"><b>Por quê:</b> método independente do SciPy para conferir o resultado; subproblemas só com caixa são baratos.</div>
-        <p class="small"><b>Convergência:</b> pontos-limite viáveis (com qualificação de restrições) são KKT. Aqui, KKT = ótimo global.</p>
-        <p class="xs muted" style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line)">$\lambda \leftarrow \max(0, \lambda + \rho_k\, g)$ · $\rho_k$ começa em 20, ×3 por iteração · para com violação &lt; 10⁻⁴ m³</p>
+      <div class="card f1 col" style="gap:10px;border-top:4px solid var(--teal);padding:20px 28px">
+        <div><div class="label" style="margin-bottom:2px">Por que funciona tão bem no SAAE</div><div class="big" style="font-size:24px">Linearização exata das restrições</div></div>
+        <p style="font-size:17px">Em problemas gerais, o SLSQP aproxima restrições curvas por planos tangentes. No nosso modelo, os volumes já são afins:</p>
+        <div class="callout" style="font-size:16px"><div style="font-size:19px;margin-bottom:4px">$I(u^k + d) = I(u^k) + M_{bal}\, d$</div>Como a jacobiana $M_{bal}$ é constante, a linearização das 384 restrições de volume é <b>100% exata</b> em toda iteração.</div>
+        <p style="font-size:16px">Além disso, como as restrições têm segunda derivada nula, a matriz BFGS $B_k$ aprende diretamente a curvatura constante do custo.</p>
+      </div>
+    </div>
+    <div class="card dark" style="margin-top:18px;display:flex;gap:28px;align-items:center;padding:16px 28px">
+      <p style="font-size:16px;flex:1"><b style="color:#7fd6cb">Teorema de convergência (Nocedal &amp; Wright, 2006):</b> sob qualificação linear das restrições ativas (LICQ) e condição suficiente de 2ª ordem, o SLSQP tem <b style="color:#7fd6cb">convergência local superlinear</b> para um ponto KKT. Como nosso problema é estritamente convexo, todo ponto KKT é o <b style="color:#7fd6cb">único mínimo global</b>.</p>
+      <div style="text-align:center;flex:none"><div class="serif" style="font-size:28px;color:#fff;line-height:1.1">~10⁻¹¹ m³</div><div class="xs" style="color:#9fb0c2">violação máxima</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Métodos: passo a passo do SLSQP -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Passo a passo do SLSQP</span></div>
+  <h2>SLSQP: como funciona cada iteração k</h2>
+  <div class="body steps" style="padding-top:18px">
+    <div class="step"><span class="c">1</span><p><b>Avaliar o ponto atual $u^k$:</b> calcula o custo escalado $f(u^k)$, o gradiente analítico $\nabla f(u^k)$ (validado via <code>check_grad</code>) e as 384 desigualdades de volume $c(u^k) \ge 0$ com jacobiana constante $\pm M_{bal,scaled}$.</p></div>
+    <div class="step"><span class="c t">2</span><p><b>Montar o subproblema quadrático (QP):</b> minimiza $\nabla f(u^k)^{\top} d + \tfrac12\, d^{\top} B_k d$ sujeito a $c(u^k) + \nabla c(u^k)\, d \ge 0$ e $0 \le u^k + d \le 1$, usando a aproximação quase-Newton BFGS $B_k \succ 0$ da Hessiana.</p></div>
+    <div class="step"><span class="c t">3</span><p><b>Converter em Mínimos Quadrados ($B_k = L_k D_k L_k^{\top}$):</b> muda de coordenadas ($y = D_k^{1/2} L_k^{\top} d$) para minimizar a distância euclidiana $\lVert y + r_k \rVert_2^2$ até o passo de Newton irrestrito ($-r_k$), obtendo a direção $d^k$ e os multiplicadores $\lambda^k$ das restrições ativas.</p></div>
+    <div class="step"><span class="c o">4</span><p><b>Busca linear com função de mérito L₁:</b> escolhe o passo $\alpha_k \in (0, 1]$ reduzindo $\varphi_1(u;\sigma) = f(u) + \sigma \sum \max(0, -c_i(u))$, equilibrando redução de custo e viabilidade, e atualiza $u^{k+1} = u^k + \alpha_k d^k$.</p></div>
+    <div class="step"><span class="c">5</span><p><b>Atualizar BFGS e testar parada (KKT):</b> atualiza os fatores $L_k, D_k$ com o passo $s_k$ e a variação do gradiente $q_k$ (com amortecimento de Powell para manter $B_{k+1} \succ 0$); encerra quando atinge <code>ftol = 10⁻⁸</code> (21 a 46 iterações).</p></div>
+  </div>
+</section>
+
+<!-- 10 · Métodos: Lagrangeano Aumentado -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Método 2</span></div>
+  <h2>Lagrangeano Aumentado: restrições no objetivo</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="card" style="text-align:center;padding:14px 24px 12px">
+      <div style="font-size:19px">$$\begin{aligned}\mathcal{L}_{\mu_k}(u,\lambda_1^k,\lambda_2^k) = \frac{f(u)}{f_{scale}} + \frac{1}{2\mu_k}\sum_{i=1}^{192}\Big[&\max\!\big(0,\ \lambda_{1,i}^k + \mu_k\, g_{1,i}(u)\big)^2 - (\lambda_{1,i}^k)^2 \\ +\ &\max\!\big(0,\ \lambda_{2,i}^k + \mu_k\, g_{2,i}(u)\big)^2 - (\lambda_{2,i}^k)^2\Big]\end{aligned}$$</div>
+      <p class="xs muted">Formulação suave de Rockafellar–Wets para $g_1(u) = (h_{\min} - I(u))/h_{\max} \le 0$ e $g_2(u) = (I(u) - h_{\max})/h_{\max} \le 0$, sujeita apenas à caixa $u \in [0,1]^{384}$.</p>
+    </div>
+    <div class="row" style="margin-top:18px;gap:20px;align-items:stretch">
+      <div class="card f1 col" style="gap:8px;border-top:4px solid var(--teal);padding:18px 24px">
+        <div class="label" style="margin:0">Por que escolhemos</div><div class="big" style="font-size:23px">Método visto em aula</div>
+        <p style="font-size:16.5px">Implementado diretamente pelo grupo como contraponto algorítmico ao SLSQP. Embute as 384 desigualdades de volume no objetivo usando multiplicadores $\lambda_1, \lambda_2 \ge 0$ e penalidade $\mu_k &gt; 0$.</p>
+      </div>
+      <div class="card f1 col" style="gap:8px;border-top:4px solid var(--navy);padding:18px 24px">
+        <div class="label gray" style="margin:0;color:var(--navy)">Subproblema interno</div><div class="big" style="font-size:23px">L-BFGS-B em O(N)</div>
+        <p style="font-size:16.5px">Como sobra apenas a caixa $[0,1]^{384}$, resolvemos cada subproblema via <b>L-BFGS-B</b> (Byrd et al., 1995): memória limitada, ponto de Cauchy generalizado para fronteiras ativas e custo linear por iteração.</p>
+      </div>
+      <div class="card f1 col" style="gap:8px;border-top:4px solid var(--orange);padding:18px 24px">
+        <div class="label" style="margin:0;color:#a24d10">Vantagem teórica</div><div class="big" style="font-size:23px">Sem precisar $\mu_k \to \infty$</div>
+        <p style="font-size:16.5px">Diferente da penalidade quadrática pura, os multiplicadores $\lambda^k$ garantem <b>convergência global</b> para pontos KKT sem explodir $\mu_k$, evitando mau condicionamento numérico nos subproblemas.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 9 · Métodos: convergência do LA -->
+<!-- 11 · Métodos: passo a passo do Lagrangeano Aumentado -->
 <section class="slide" data-sec="3">
-  <div class="eyebrow"><span class="num">04</span>Métodos</div>
-  <h2>Lagrangeano Aumentado: convergência por iteração</h2>
-  <div class="body">
-    <div class="row" style="gap:28px;align-items:stretch">
-      <div class="card" style="flex:none;padding:14px 22px">
-        <table style="font-size:16px;width:auto">
-          <tr><th>k</th><th class="n">$\rho_k$</th><th class="n">Custo f</th><th class="n">Violação (m³)</th></tr>
-          <tr><td>1</td><td class="n">20</td><td class="n">25.980,75</td><td class="n">375</td></tr>
-          <tr><td>2</td><td class="n">60</td><td class="n">27.379,43</td><td class="n">44,5</td></tr>
-          <tr><td>3</td><td class="n">180</td><td class="n">27.520,09</td><td class="n">2,81</td></tr>
-          <tr><td>4</td><td class="n">540</td><td class="n">27.528,95</td><td class="n">0,088</td></tr>
-          <tr style="background:var(--teal-soft)"><td><b>5</b></td><td class="n">1.620</td><td class="n"><b>27.529,20</b></td><td class="n">0,0037</td></tr>
-          <tr><td>6</td><td class="n">4.860</td><td class="n">27.529,21</td><td class="n">0,00093</td></tr>
-          <tr><td>7</td><td class="n">14.580</td><td class="n">27.529,21</td><td class="n">0,00029</td></tr>
-          <tr><td>8</td><td class="n">43.740</td><td class="n">27.529,21</td><td class="n">0,00020</td></tr>
-          <tr><td>9</td><td class="n">131.220</td><td class="n">27.529,21</td><td class="n">0,00015</td></tr>
-          <tr><td>10</td><td class="n">393.660</td><td class="n">27.529,21</td><td class="n">0,000069</td></tr>
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Passo a passo do Lagrangeano Aumentado</span></div>
+  <h2>Lagrangeano Aumentado: passo a passo externo</h2>
+  <div class="body" style="padding-top:18px">
+    <div class="row" style="gap:24px;align-items:stretch">
+      <div class="steps f14" style="justify-content:center">
+        <div class="step"><span class="c">1</span><p><b>Inicializar parâmetros:</b> ponto inicial $u^0 = 0{,}35$, multiplicadores zerados $\lambda_1^0 = \lambda_2^0 = 0$ e penalidade inicial $\mu_0 = 20$ (distinta do peso $\rho = 15$ da suavização).</p></div>
+        <div class="step"><span class="c t">2</span><p><b>Minimizar na caixa via L-BFGS-B:</b> resolve $\min \mathcal{L}_{\mu_k}(u, \lambda^k)$ em $[0,1]^{384}$ partindo da solução anterior (<i>warm start</i>) com gradiente exato $\nabla f/f_{scale} + M_{scaled}^{\top}(s_2 - s_1)$.</p></div>
+        <div class="step"><span class="c t">3</span><p><b>Atualizar multiplicadores:</b> projeta no ortante não negativo $\lambda_m^{k+1} = \max(0, \lambda_m^k + \mu_k\, g_m(u^{k+1}))$ e calcula a maior violação física de volume (em m³).</p></div>
+        <div class="step"><span class="c o">4</span><p><b>Critério de parada e regra condicional:</b> encerra se violação &lt; 10⁻⁴ m³ e <code>res_sub.success</code>. Caso contrário, só triplica $\mu_k$ se a violação não caiu ao menos <b>50%</b>.</p></div>
+      </div>
+      <div class="card f1 col" style="gap:10px;border-top:4px solid var(--teal);padding:18px 24px">
+        <div><div class="label" style="margin-bottom:2px">Evolução na instância base (θ = 10%)</div><div class="big" style="font-size:23px">Queda rápida da violação</div></div>
+        <table style="font-size:16px">
+          <tr><th>Iter. k</th><th class="n">Custo f</th><th class="n">Violação (m³)</th></tr>
+          <tr><td>1</td><td class="n">25.980,75</td><td class="n">375,00</td></tr>
+          <tr><td>2</td><td class="n">27.379,43</td><td class="n">44,50</td></tr>
+          <tr><td>3</td><td class="n">27.520,09</td><td class="n">2,81</td></tr>
+          <tr style="background:var(--teal-soft)"><td><b>5</b></td><td class="n"><b>27.529,20</b></td><td class="n"><b>0,0037</b></td></tr>
+          <tr><td>Final</td><td class="n">27.529,21</td><td class="n">&lt; 10⁻⁴</td></tr>
         </table>
-      </div>
-      <div class="col f1" style="gap:14px">
-        <div class="card" style="padding:16px 20px 8px">
-          <div class="label" style="margin-bottom:2px">Violação máxima por iteração (escala log)</div>
-          <svg viewBox="0 0 630 330" width="630" height="330" role="img" font-family="IBM Plex Sans, sans-serif" aria-label="Violação máxima por iteração externa, escala logarítmica">
-<line x1="58" x2="620" y1="290.0" y2="290.0" stroke="#dedbd2"/>
-<text x="48" y="294.0" font-size="13" fill="#5b6672" text-anchor="end">10<tspan dy="-6" font-size="10">-5</tspan></text>
-<line x1="58" x2="620" y1="223.0" y2="223.0" stroke="#dedbd2"/>
-<text x="48" y="227.0" font-size="13" fill="#5b6672" text-anchor="end">10<tspan dy="-6" font-size="10">-3</tspan></text>
-<line x1="58" x2="620" y1="156.0" y2="156.0" stroke="#dedbd2"/>
-<text x="48" y="160.0" font-size="13" fill="#5b6672" text-anchor="end">10<tspan dy="-6" font-size="10">-1</tspan></text>
-<line x1="58" x2="620" y1="89.0" y2="89.0" stroke="#dedbd2"/>
-<text x="48" y="93.0" font-size="13" fill="#5b6672" text-anchor="end">10<tspan dy="-6" font-size="10">1</tspan></text>
-<line x1="58" x2="620" y1="22.0" y2="22.0" stroke="#dedbd2"/>
-<text x="48" y="26.0" font-size="13" fill="#5b6672" text-anchor="end">10<tspan dy="-6" font-size="10">3</tspan></text>
-<path d="M63.0,290 V40.3 q0,-4 4,-4 H105.2 q4,0 4,4 V290 Z" fill="#00897b"/>
-<text x="86.1" y="310" font-size="13" fill="#5b6672" text-anchor="middle">1</text>
-<path d="M119.2,290 V71.3 q0,-4 4,-4 H161.4 q4,0 4,4 V290 Z" fill="#00897b"/>
-<text x="142.3" y="310" font-size="13" fill="#5b6672" text-anchor="middle">2</text>
-<path d="M175.4,290 V111.5 q0,-4 4,-4 H217.6 q4,0 4,4 V290 Z" fill="#00897b"/>
-<text x="198.5" y="310" font-size="13" fill="#5b6672" text-anchor="middle">3</text>
-<path d="M231.6,290 V161.8 q0,-4 4,-4 H273.8 q4,0 4,4 V290 Z" fill="#00897b"/>
-<text x="254.7" y="310" font-size="13" fill="#5b6672" text-anchor="middle">4</text>
-<path d="M287.8,290 V207.9 q0,-4 4,-4 H330.0 q4,0 4,4 V290 Z" fill="#00897b"/>
-<text x="310.9" y="310" font-size="13" fill="#5b6672" text-anchor="middle">5</text>
-<path d="M344.0,290 V228.1 q0,-4 4,-4 H386.2 q4,0 4,4 V290 Z" fill="#7fc4bc"/>
-<text x="367.1" y="310" font-size="13" fill="#5b6672" text-anchor="middle">6</text>
-<path d="M400.2,290 V244.8 q0,-4 4,-4 H442.4 q4,0 4,4 V290 Z" fill="#7fc4bc"/>
-<text x="423.3" y="310" font-size="13" fill="#5b6672" text-anchor="middle">7</text>
-<path d="M456.4,290 V250.4 q0,-4 4,-4 H498.6 q4,0 4,4 V290 Z" fill="#7fc4bc"/>
-<text x="479.5" y="310" font-size="13" fill="#5b6672" text-anchor="middle">8</text>
-<path d="M512.6,290 V254.9 q0,-4 4,-4 H554.8 q4,0 4,4 V290 Z" fill="#7fc4bc"/>
-<text x="535.7" y="310" font-size="13" fill="#5b6672" text-anchor="middle">9</text>
-<path d="M568.8,290 V265.9 q0,-4 4,-4 H611.0 q4,0 4,4 V290 Z" fill="#7fc4bc"/>
-<text x="591.9" y="310" font-size="13" fill="#5b6672" text-anchor="middle">10</text>
-<line x1="58" x2="620" y1="256.5" y2="256.5" stroke="#d0661a" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="620" y="248.5" font-size="13" font-weight="600" fill="#16283b" stroke="#ffffff" stroke-width="5" paint-order="stroke" text-anchor="end">critério de parada: 10⁻⁴ m³</text>
-<text x="86.1" y="28.3" font-size="13" font-weight="600" fill="#16283b" text-anchor="start">375 m³</text>
-<text x="344.0" y="328" font-size="13" fill="#5b6672" text-anchor="middle">iteração externa k</text>
-</svg>
-        </div>
-        <p class="callout small"><b>5 ordens de grandeza</b> a menos na violação até k = 5, quando o custo já se estabiliza. As iterações seguintes só refinam a viabilidade.</p>
+        <p class="callout" style="font-size:15px;margin-top:auto"><b>Condicionamento preservado:</b> com a regra condicional, $\mu_k$ só cresce quando necessário; a violação final (&lt; 100 mL) é desprezível em tanques de até 2,6 milhões de litros.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 10 · Resultados: mesmo custo -->
+<!-- 12 · Métodos: comparação direta -->
+<section class="slide" data-sec="3">
+  <div class="eyebrow"><span class="num">04</span>Métodos<span class="sub">· Comparação direta</span></div>
+  <h2 style="font-size:34px">SLSQP vs. Lagrangeano Aumentado: precisão vs. velocidade</h2>
+  <div class="body">
+    <div class="card" style="padding:16px 26px">
+      <table style="font-size:17px">
+        <tr><th>Instância (I₄₈ ≥ I₀)</th><th>Método</th><th class="n">Ótimo f*</th><th class="n">Iterações</th><th class="n">Violação máx. (m³)</th><th class="n">Tempo (s)</th></tr>
+        <tr><td><b>θ = 0%</b> (sem perda)</td><td>SLSQP · SciPy</td><td class="n">18.938,62</td><td class="n">22</td><td class="n">1,7 × 10⁻¹⁰</td><td class="n">4,00 s</td></tr>
+        <tr class="la"><td><b>θ = 0%</b> (sem perda)</td><td>Lagrangeano Aumentado</td><td class="n">18.938,62</td><td class="n">8–11 (ext.)</td><td class="n">4,9 × 10⁻⁵</td><td class="n">0,17 s</td></tr>
+        <tr><td><b>θ = 10%</b> (base)</td><td>SLSQP · SciPy</td><td class="n">28.685,55</td><td class="n">26</td><td class="n">1,2 × 10⁻⁹</td><td class="n">5,38 s</td></tr>
+        <tr class="la"><td><b>θ = 10%</b> (base)</td><td>Lagrangeano Aumentado</td><td class="n">28.685,55</td><td class="n">25–27 (ext.)</td><td class="n">7,7 × 10⁻⁵</td><td class="n">0,31 s</td></tr>
+        <tr><td><b>θ = 20%</b> (perda alta)</td><td>SLSQP · SciPy</td><td class="n">37.586,98</td><td class="n">46</td><td class="n">1,4 × 10⁻¹¹</td><td class="n">10,10 s</td></tr>
+        <tr class="la"><td><b>θ = 20%</b> (perda alta)</td><td>Lagrangeano Aumentado</td><td class="n">37.586,98</td><td class="n">25–27 (ext.)</td><td class="n">5,3 × 10⁻⁵</td><td class="n">0,33 s</td></tr>
+      </table>
+    </div>
+    <div class="row" style="margin-top:20px;gap:24px;align-items:stretch">
+      <p class="callout f1" style="font-size:17px"><b>Lagrangeano Aumentado (L-BFGS-B):</b> 10× a 30× mais rápido e altamente escalável ($O(N)$ por passo) porque resolve apenas problemas em caixa; tolerância física de &lt; 10⁻⁴ m³.</p>
+      <p class="callout warm f1" style="font-size:17px"><b>SLSQP (SciPy):</b> viabilidade na precisão de máquina (10⁻¹¹ a 10⁻⁹ m³), mas o tempo cresce conforme mais restrições ficam ativas no QP denso (até 10,1 s em θ = 20%).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · Resultados: mesmo custo -->
 <section class="slide" data-sec="4">
   <div class="eyebrow"><span class="num">05</span>Resultados</div>
   <h2>Os dois otimizadores chegam ao mesmo custo</h2>
@@ -619,7 +654,7 @@ body.ov .slide:hover,body.ov .slide.cur{outline:14px solid var(--teal)}
         <div class="bars">
           <div class="bar"><div class="top"><span class="name">Método Usual <small>regra prática do SAAE, avaliada na mesma f</small></span><span class="val">41.111,80</span></div><div class="track"><div class="fill" style="width:100%;background:var(--orange)"></div></div></div>
           <div class="bar"><div class="top"><span class="name">SLSQP <small>21 iterações</small></span><span class="val">27.529,21</span></div><div class="track"><div class="fill" style="width:66.96%;background:var(--teal)"></div></div></div>
-          <div class="bar"><div class="top"><span class="name">Lagrangeano Aumentado <small>10 iterações externas</small></span><span class="val">27.529,21</span></div><div class="track"><div class="fill" style="width:66.96%;background:var(--teal)"></div></div></div>
+          <div class="bar"><div class="top"><span class="name">Lagrangeano Aumentado <small>26 iterações externas</small></span><span class="val">27.529,21</span></div><div class="track"><div class="fill" style="width:66.96%;background:var(--teal)"></div></div></div>
         </div>
         <p class="xs muted" style="margin-top:22px">Violação máxima: SLSQP ~10⁻⁹ m³, LA ~10⁻⁵ m³. Ambos resolvem em poucos segundos.</p>
       </div>
@@ -632,7 +667,7 @@ body.ov .slide:hover,body.ov .slide.cur{outline:14px solid var(--teal)}
   </div>
 </section>
 
-<!-- 11 · Resultados: como o sistema opera -->
+<!-- 14 · Resultados: como o sistema opera -->
 <section class="slide" data-sec="4">
   <div class="eyebrow"><span class="num">05</span>Resultados<span class="sub">· Reservatório 4, o de maior custo</span></div>
   <h2>O otimizado fica no mínimo e enche antes da ponta</h2>
@@ -691,7 +726,7 @@ body.ov .slide:hover,body.ov .slide.cur{outline:14px solid var(--teal)}
   </div>
 </section>
 
-<!-- 12 · Resultados: comparação justa -->
+<!-- 15 · Resultados: comparação justa -->
 <section class="slide" data-sec="4">
   <div class="eyebrow"><span class="num">05</span>Resultados</div>
   <h2>Numa comparação justa, os 33% viram 17,3%</h2>
@@ -719,14 +754,14 @@ body.ov .slide:hover,body.ov .slide.cur{outline:14px solid var(--teal)}
   </div>
 </section>
 
-<!-- 13 · Conclusão -->
+<!-- 16 · Conclusão -->
 <section class="slide" data-sec="5">
   <div class="eyebrow"><span class="num">06</span>Conclusão</div>
   <h2>O que fica do trabalho</h2>
   <div class="body">
     <div class="row" style="gap:32px;align-items:stretch">
       <div class="col f14" style="gap:22px;justify-content:center">
-        <div class="take"><div class="n">1</div><div>O modelo inteiro-misto do SAAE vira um problema <b>contínuo, suave e estritamente convexo</b>, sem perder o sentido físico.</div></div>
+        <div class="take"><div class="n">1</div><div>O modelo inteiro-misto sobre o SAAE vira um problema <b>contínuo, suave e estritamente convexo</b>, sem perder o sentido físico.</div></div>
         <div class="take"><div class="n">2</div><div>Dois métodos independentes, SLSQP e Lagrangeano Aumentado, chegam ao <b>mesmo ótimo global</b>.</div></div>
         <div class="take"><div class="n">3</div><div>A otimização economiza <b>17% a 33%</b>, conforme a métrica, em linha com os 19% do artigo. O “encher antes da ponta” surge sozinho.</div></div>
       </div>
@@ -884,18 +919,12 @@ const S=n=>slides[n-1];
  rm.forEach((r,n)=>dica(r,texto(n)));pol.forEach(p=>dica(p,texto(+p.dataset.n)));
  ru.forEach((r,i)=>[r,tu[i]].forEach(x=>dica(x,i<4?`<b>x${sub(i+1)}</b>: captação da bomba ${i+1}<br>posições ${48*i+1} a ${48*i+48} de u`:`<b>z${sub(i-3)}</b>: transferência ${lig[i-4].join("→")}<br>posições ${48*i+1} a ${48*i+48} de u`)));liga(s)}
 
-// slide 9: linha da tabela <-> barra
-{const s=S(9),tr=$$("tr",s).slice(1);
- $$("svg path",s).forEach((p,i)=>{chave(p,"k"+i);chave(tr[i],"k"+i);
-   const c=$$("td",tr[i]).map(x=>x.textContent.trim());
-   dica(p,`<b>Iteração ${c[0]}</b><br>ρ = ${c[1]} · f = ${c[2]}<br>violação: ${c[3]} m³`)});liga(s)}
+// slide 13: diferença em relação ao Usual
+$$(".bar",S(13)).forEach((b,i)=>dica(b,i?"<b>−13.582,60</b> em relação ao Usual<br>redução de <b>33,04%</b>":"Referência da comparação"));
 
-// slide 10: diferença em relação ao Usual
-$$(".bar",S(10)).forEach((b,i)=>dica(b,i?"<b>−13.582,60</b> em relação ao Usual<br>redução de <b>33,04%</b>":"Referência da comparação"));
-
-// slide 11: reservatórios 1 a 4 e leitura hora a hora
+// slide 14: reservatórios 1 a 4 e leitura hora a hora
 {const D={"1":{"Iu":[100.0,78.1,129.1,174.1,200.0,169.4,140.2,100.1,63.9,104.0,138.8,170.4,196.6,200.0,151.3,109.1,72.1,107.3,141.2,103.1,69.6,60.0,101.8,137.1,169.2,200.0,169.2,140.9,116.3,93.9,72.8,109.5,141.7,173.2,200.0,155.1,115.8,78.5,113.5,146.0,173.4,199.0,200.0,156.5,118.8,83.0,120.8,156.4,188.8],"Io":[100.0,78.1,64.6,60.0,60.0,60.0,62.7,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,61.2,73.4,94.2,116.3,90.1,69.3,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,62.9,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,62.0,72.5,94.2,113.4,88.2,69.1,60.0,60.0,60.0,60.0],"xu":[0.0,1.0,1.0,0.786,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.728,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.301,1.0,1.0,1.0,0.851,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,0.98,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.709,0.0,0.0,0.0,1.0,1.0,1.0],"xo":[0.0,0.079,0.199,0.253,0.238,0.299,0.423,0.46,0.422,0.44,0.436,0.468,0.485,0.496,0.489,0.635,0.796,0.813,0.134,0.163,0.304,0.403,0.435,0.431,0.255,0.24,0.247,0.236,0.239,0.294,0.42,0.47,0.433,0.436,0.441,0.425,0.453,0.474,0.487,0.639,0.801,0.818,0.138,0.168,0.312,0.427,0.405,0.4],"min":60.0,"max":200.0},"2":{"Iu":[375.0,317.4,267.3,342.0,409.9,468.5,521.6,545.1,565.8,586.6,604.6,623.7,641.1,648.9,657.4,664.4,669.2,674.4,679.8,572.4,477.4,393.6,315.6,246.9,303.7,372.8,436.8,495.0,546.7,593.2,633.9,647.2,657.6,667.8,678.8,685.8,696.6,703.8,709.7,710.2,712.7,717.2,718.6,609.9,508.7,419.2,339.0,267.3,320.8],"Io":[375.0,317.4,267.3,235.8,225.0,225.0,229.9,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.4,243.3,280.8,317.3,272.3,237.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,229.2,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,225.0,245.2,285.8,321.9,278.8,240.2,225.0,225.0,225.0,225.0],"xu":[0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0],"xo":[0.0,0.0,0.115,0.256,0.357,0.395,0.52,0.561,0.543,0.549,0.524,0.523,0.588,0.576,0.585,0.743,0.914,0.932,0.217,0.248,0.398,0.509,0.498,0.508,0.359,0.343,0.339,0.344,0.345,0.389,0.517,0.561,0.554,0.54,0.563,0.526,0.548,0.552,0.591,0.743,0.912,0.93,0.215,0.246,0.396,0.506,0.502,0.519],"min":225.0,"max":750.0},"3":{"Iu":[53.0,106.0,79.2,54.9,106.0,76.9,51.2,106.0,54.3,106.0,55.8,106.0,58.5,106.0,51.0,106.0,55.7,106.0,53.1,32.0,32.0,32.0,99.8,106.0,59.9,36.3,106.0,79.2,54.1,32.6,106.0,58.2,106.0,59.6,106.0,59.2,106.0,53.1,106.0,53.1,106.0,50.6,106.0,59.1,32.0,32.0,101.1,106.0,60.2],"Io":[53.0,35.3,32.0,32.0,32.0,32.0,34.9,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,46.4,76.1,106.0,71.4,42.1,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,35.6,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,32.0,48.5,74.6,106.0,67.3,41.7,32.0,32.0,32.0,32.0],"xu":[0.704,0.0,0.0,0.703,0.0,0.0,0.904,0.0,0.908,0.0,0.876,0.0,0.863,0.0,0.949,0.0,0.9,0.0,0.16,0.373,0.368,1.0,0.473,0.0,0.0,0.852,0.0,0.0,0.0,0.879,0.0,0.838,0.0,0.852,0.0,0.875,0.0,0.924,0.0,0.905,0.0,0.954,0.0,0.106,0.354,1.0,0.488,0.0],"xo":[0.043,0.154,0.182,0.204,0.203,0.224,0.35,0.414,0.403,0.4,0.385,0.374,0.395,0.445,0.417,0.536,0.699,0.745,0.084,0.137,0.283,0.366,0.351,0.362,0.195,0.196,0.182,0.19,0.18,0.226,0.348,0.367,0.365,0.392,0.369,0.412,0.425,0.41,0.426,0.544,0.708,0.752,0.077,0.127,0.272,0.354,0.378,0.359],"min":32.0,"max":106.0},"4":{"Iu":[1300.0,1048.6,826.4,1375.2,1865.4,2308.2,2600.0,2057.9,1567.0,1157.6,1521.4,1867.9,2155.6,2407.8,2600.0,2036.9,1528.1,1101.2,1429.1,1052.9,780.0,780.0,1213.3,1585.3,1921.0,2360.6,2600.0,2222.2,1877.8,1572.9,1285.2,903.0,1314.1,1667.3,1961.4,2230.3,2478.5,2600.0,2029.1,1532.8,1095.6,1430.8,1737.7,1325.1,964.7,780.0,1217.5,1585.0,1942.8],"Io":[1300.0,1048.6,848.2,780.0,780.0,780.0,800.9,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,874.4,1155.1,1477.7,1107.4,878.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,780.0,899.0,1150.6,1485.5,1111.6,882.7,780.0,780.0,780.0,780.0],"xu":[0.0,0.0,1.0,1.0,1.0,0.847,0.0,0.0,0.0,1.0,1.0,1.0,1.0,0.977,0.0,0.0,0.0,1.0,0.0,0.077,0.432,1.0,1.0,1.0,1.0,0.808,0.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,0.907,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.22,1.0,1.0,1.0],"xo":[0.0,0.029,0.18,0.267,0.265,0.282,0.455,0.484,0.441,0.465,0.439,0.471,0.48,0.504,0.508,0.637,0.856,1.0,0.014,0.143,0.314,0.422,0.446,0.445,0.262,0.278,0.261,0.267,0.26,0.278,0.442,0.435,0.458,0.49,0.484,0.476,0.518,0.519,0.495,0.641,0.862,1.0,0.018,0.147,0.319,0.417,0.452,0.416],"min":780.0,"max":2600.0}};
- const s=S(11),svg=$("svg",s),paths=$$("path",svg),circ=$$("circle",svg),tx=$$("text",svg),ln=$$("line",svg);
+ const s=S(14),svg=$("svg",s),paths=$$("path",svg),circ=$$("circle",svg),tx=$$("text",svg),ln=$$("line",svg);
  const X=h=>62+h*566/48,ph=new Set([18,19,20,42,43,44]);let R=4;
  const orig={p:paths.map(p=>p.getAttribute("d")),c:circ.map(c=>c.getAttribute("cy"))};
  const ache=t=>tx.find(x=>x.textContent===t);
